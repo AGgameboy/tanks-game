@@ -149,15 +149,81 @@ const CONFIG = {
     }
   }
 
+  let movementVoice, movementStop, nextMovementUpdate = 0;
+  function movement(intensity) {
+    const level = audible() && !paused && levels.effects ? intensity : 0;
+    if (!level) {
+      if (!movementVoice || movementStop) return;
+      movementVoice.output.gain.setTargetAtTime(0, ctx.currentTime, .018);
+      movementStop = setTimeout(() => {
+        const {sources, nodes} = movementVoice;
+        for (const source of sources) source.stop();
+        for (const node of nodes) node.disconnect();
+        movementVoice = movementStop = null;
+        nextMovementUpdate = 0;
+      }, 100);
+      return;
+    }
+    const now = ctx.currentTime;
+    if (movementStop) {
+      clearTimeout(movementStop);
+      movementStop = null;
+      nextMovementUpdate = 0;
+    }
+    if (now < nextMovementUpdate) return;
+    nextMovementUpdate = now + .05;
+    if (!movementVoice) {
+      const output = ctx.createGain();
+      output.gain.value = 0;
+      output.connect(effects);
+      const engine = ctx.createOscillator();
+      engine.type = 'triangle';
+      const engineGain = ctx.createGain();
+      engineGain.gain.value = .18;
+      engine.connect(engineGain).connect(output);
+
+      const tread = ctx.createBufferSource();
+      tread.buffer = noise;
+      tread.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = .75;
+      const rattle = ctx.createGain();
+      rattle.gain.value = .22;
+      tread.connect(filter).connect(rattle).connect(output);
+      const cadence = ctx.createOscillator();
+      const modulation = ctx.createGain();
+      modulation.gain.value = .16;
+      cadence.connect(modulation).connect(rattle.gain);
+
+      const sources = [engine, tread, cadence];
+      movementVoice = {
+        engine, cadence, filter, output, sources,
+        nodes: [...sources, engineGain, filter, rattle, modulation, output],
+      };
+      for (const source of sources) source.start(now);
+    }
+    const {engine, cadence, filter, output} = movementVoice;
+    engine.frequency.setTargetAtTime(39 + 32 * level, now, .04);
+    filter.frequency.setTargetAtTime(230 + 420 * level, now, .04);
+    cadence.frequency.setTargetAtTime(9 + 19 * level, now, .04);
+    output.gain.setTargetAtTime(.045 + .34 * level, now, .025);
+  }
+
   document.addEventListener('pointerup', unlock, {capture: true, passive: true});
   document.addEventListener('keydown', unlock, {capture: true});
-  document.addEventListener('visibilitychange', syncMusic);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) movement(0);
+    syncMusic();
+  });
   window.gameAudio = {
     setTrack,
     effect,
+    movement,
     pause(value) {
       if (paused === value) return;
       paused = value;
+      if (paused) movement(0);
       syncMusic();
     },
     bind(musicInput, effectsInput) {
@@ -170,6 +236,7 @@ const CONFIG = {
           if (!ctx) return;
           const bus = channel === 'music' ? music : effects;
           bus.gain.setTargetAtTime(levels[channel] / 100, ctx.currentTime, .025);
+          if (channel === 'effects' && !levels.effects) movement(0);
           if (channel === 'music' && wasMuted !== (levels.music === 0)) syncMusic();
         });
       }
