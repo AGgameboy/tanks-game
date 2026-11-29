@@ -1,4 +1,86 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TANKS 0.5.1</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}body{position:fixed;inset:0;background:#292720;color:#eee4d1;font:14px system-ui;display:grid;place-items:center}main{width:min(98vw,calc((100dvh - 90px)*1.6),1000px)}header,footer{display:flex;justify-content:space-between;padding:8px}section{position:relative}canvas{width:100%;display:block;touch-action:none;border-radius:5px}#overlay{position:absolute;inset:0;background:#211b1477;display:grid;place-content:center;text-align:center}button{padding:12px 36px;background:#eee4d1;border:0;border-radius:5px;font-weight:bold;touch-action:manipulation}footer{font-size:11px}</style><main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v0.5.1</span></footer></main><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#292720">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/tank-192.png">
+<title>TANKS 0.5.2</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #292720;
+  color: #eee4d1;
+  font: 14px system-ui;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body {
+  --top: max(4px, env(safe-area-inset-top));
+  --right: max(4px, env(safe-area-inset-right));
+  --bottom: max(4px, env(safe-area-inset-bottom));
+  --left: max(4px, env(safe-area-inset-left));
+  height: 100dvh;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  display: grid;
+  place-items: center;
+}
+main { width: min(100%, calc((100dvh - var(--top) - var(--bottom) - 52px) * 1.6)); }
+header, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  padding: 0 4px;
+  gap: 8px;
+}
+section { position: relative; }
+canvas { width: 100%; height: auto; display: block; touch-action: none; border-radius: 5px; }
+#overlay {
+  position: absolute;
+  inset: 0;
+  background: #211b1499;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 8px;
+  overflow: auto;
+}
+#overlay h1, #overlay p { margin: 0; overflow-wrap: anywhere; }
+#overlay h1 { font-size: clamp(20px, 6vw, 40px); }
+#online { display: flex; justify-content: center; gap: 6px; }
+button {
+  min-height: 44px;
+  padding: 6px clamp(10px, 3vw, 28px);
+  background: #eee4d1;
+  color: #292720;
+  border: 0;
+  border-radius: 5px;
+  font: bold 14px system-ui;
+  touch-action: manipulation;
+}
+footer { font-size: 12px; }
+footer span:last-child { white-space: nowrap; }
+.orientation-note { display: none; margin: 10px 4px 0; color: #e6d3b2; text-align: center; }
+@media (orientation: portrait) {
+  .orientation-note { display: block; }
+}
+@media (orientation: landscape) and (max-height: 460px) {
+  main { width: min(100%, calc((100dvh - var(--top) - var(--bottom) - 36px) * 1.6)); }
+  header, footer { min-height: 18px; }
+}
+</style>
+</head>
+<body>
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v0.5.2</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100,maps:[[[380,130,40,240]],[[180,100,40,180],[580,220,40,180],[350,230,100,40]],[[160,160,180,40],[460,300,180,40],[380,40,40,140],[380,320,40,140]],[[180,80,40,160],[180,300,40,120],[360,180,80,140],[580,80,40,160],[580,300,40,120]],[[120,120,160,40],[520,120,160,40],[120,340,160,40],[520,340,160,40],[380,190,40,120]]]};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -33,5 +115,12 @@ function hostRoom(){mode='host';let code=Array.from(crypto.getRandomValues(new U
 function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v051-'+code,{reliable:true}))) }
 
 const stick={x:85,y:415,r:55};function drawStick(){if(!running)return;g.save();g.globalAlpha=.45;g.fillStyle='#292720';g.strokeStyle='#eee4d1';g.lineWidth=2;g.beginPath();g.arc(stick.x,stick.y,stick.r,0,Math.PI*2);g.fill();g.stroke();let dx=move?move.x-move.sx:0,dy=move?move.y-move.sy:0,n=Math.max(40,Math.hypot(dx,dy));g.fillStyle='#eee4d1';g.beginPath();g.arc(stick.x+dx/n*35,stick.y+dy/n*35,19,0,Math.PI*2);g.fill();g.restore()}
-function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}c.onpointerdown=e=>{if(!running)return;e.preventDefault();c.setPointerCapture(e.pointerId);let q=point(e);if(e.pointerType==='mouse'){localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x);if(e.button===2)action("mine");else action("fire");return}if(Math.hypot(q.x-stick.x,q.y-stick.y)<=stick.r){if(!move)move={...q,sx:stick.x,sy:stick.y,id:e.pointerId};return}if(!aim){aim={...q,sx:q.x,sy:q.y,id:e.pointerId,time:performance.now(),travel:0,mined:false};localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)}};c.onpointermove=e=>{let q=point(e);if(move&&move.id===e.pointerId)Object.assign(move,q);if(aim&&aim.id===e.pointerId){Object.assign(aim,q);aim.travel=Math.max(aim.travel,Math.hypot(q.x-aim.sx,q.y-aim.sy))}if(e.pointerType==='mouse'&&localTank())localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)};function release(e){if(move&&move.id===e.pointerId)move=null;if(aim&&aim.id===e.pointerId){if(running&&!aim.mined&&e.type==='pointerup'){localTank().t=Math.atan2(aim.y-localTank().y,aim.x-localTank().x);action("fire")}aim=null}}c.onpointerup=release;c.onpointercancel=release;c.oncontextmenu=e=>e.preventDefault();window.addEventListener('keydown',e=>{keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};move=aim=null});$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();$('start').addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();$('start').click()}});c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});init();$('subtitle').textContent='Prototype 0.5.1 — READY';function loop(now){let dt=Math.min(.025,(now-last)/1000||.016);last=now;if(mode==='guest'){guestFrame(dt);}else if(running)update(dt);if(mode==='host'&&conn&&conn.open&&now-netTick>50){netTick=now;sendState()}draw(dt);drawStick();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-</script></html>
+function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}c.onpointerdown=e=>{if(!running)return;e.preventDefault();c.setPointerCapture(e.pointerId);let q=point(e);if(e.pointerType==='mouse'){localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x);if(e.button===2)action("mine");else action("fire");return}if(Math.hypot(q.x-stick.x,q.y-stick.y)<=stick.r){if(!move)move={...q,sx:stick.x,sy:stick.y,id:e.pointerId};return}if(!aim){aim={...q,sx:q.x,sy:q.y,id:e.pointerId,time:performance.now(),travel:0,mined:false};localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)}};c.onpointermove=e=>{let q=point(e);if(move&&move.id===e.pointerId)Object.assign(move,q);if(aim&&aim.id===e.pointerId){Object.assign(aim,q);aim.travel=Math.max(aim.travel,Math.hypot(q.x-aim.sx,q.y-aim.sy))}if(e.pointerType==='mouse'&&localTank())localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)};function release(e){if(move&&move.id===e.pointerId)move=null;if(aim&&aim.id===e.pointerId){if(running&&!aim.mined&&e.type==='pointerup'){localTank().t=Math.atan2(aim.y-localTank().y,aim.x-localTank().x);action("fire")}aim=null}}c.onpointerup=release;c.onpointercancel=release;c.oncontextmenu=e=>e.preventDefault();window.addEventListener('keydown',e=>{keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};move=aim=null});$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();$('start').addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();$('start').click()}});c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});init();$('subtitle').textContent='Prototype 0.5.2 — READY';function loop(now){let dt=Math.min(.025,(now-last)/1000||.016);last=now;if(mode==='guest'){guestFrame(dt);}else if(running)update(dt);if(mode==='host'&&conn&&conn.open&&now-netTick>50){netTick=now;sendState()}draw(dt);drawStick();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {
+    console.warn('Service worker registration failed', error);
+  });
+}
+</script>
+</body>
+</html>

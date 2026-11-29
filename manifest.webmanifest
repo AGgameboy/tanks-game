@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "TANKS!",
+  "short_name": "TANKS!",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#292720",
+  "background_color": "#292720",
+  "icons": [
+    { "src": "icons/tank-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/tank-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
