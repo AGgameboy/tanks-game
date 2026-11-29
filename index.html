@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#292720">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 0.5.3</title>
+<title>TANKS 0.5.4</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -84,10 +84,38 @@ footer span:last-child { white-space: nowrap; }
   main { width: min(100%, calc((100dvh - var(--top) - var(--bottom) - 36px) * 1.6)); }
   header, footer { min-height: 18px; }
 }
+#pause-button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+header { height: 26px; }
+body { touch-action: manipulation; }
+select { font-size: 16px !important; }
+#game-menu {
+  max-width: calc(100vw - 24px);
+  width: 320px;
+  padding: 16px;
+  color: #eee4d1;
+  background: #292720;
+  border: 1px solid #9b8964;
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+#game-menu[open] { display: grid; gap: 8px; }
+#game-menu h2, #game-menu p { margin: 0; }
+#game-menu::backdrop { background: #111b; }
+@media (orientation: landscape) and (max-height: 460px) {
+  main { width: min(100%, calc((100dvh - var(--top) - var(--bottom) - 44px) * 1.6)); }
+}
 </style>
 </head>
 <body>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v0.5.3</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v0.5.4</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+  <h2 id="game-menu-title">プレイメニュー</h2>
+  <p id="pause-status"></p>
+  <label>スティック感度 <select id="stick-sensitivity">
+    <option value="54">低め</option><option value="42" selected>標準</option><option value="31">高め</option>
+  </select></label>
+  <button id="resume" autofocus>ゲームに戻る</button>
+  <button onclick="location.reload()">タイトルに戻る</button>
+</dialog><script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100,maps:[[[380,130,40,240]],[[180,100,40,180],[580,220,40,180],[350,230,100,40]],[[160,160,180,40],[460,300,180,40],[380,40,40,140],[380,320,40,140]],[[180,80,40,160],[180,300,40,120],[360,180,80,140],[580,80,40,160],[580,300,40,120]],[[120,120,160,40],[520,120,160,40],[120,340,160,40],[520,340,160,40],[380,190,40,120]]]};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -135,8 +163,8 @@ function drive(t,dx,dy,dt){let n=Math.hypot(dx,dy);if(n<.07||!t.speed)return;t.a
 function burst(x,y,color,count=12){for(let i=0;i<count;i++){let a=Math.random()*6.28,s=25+Math.random()*95;P.push({x,y,r:1+Math.random()*3,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.4,max:.4,color,grow:4})}}
 function fire(t){if(!t.alive||B.filter(b=>b.owner===t&&!b.dead).length>=t.max)return;let a=t.t,x=t.x+Math.cos(a)*27,y=t.y+Math.sin(a)*27;if(blocked(x,y,3,true))return;B.push({x,y,vx:Math.cos(a)*t.bullet,vy:Math.sin(a)*t.bullet,n:t.bounce,owner:t,age:0,sm:0,fast:t.bullet>200});t.flash=.09;hud()}
 function plant(t=p){if(t&&t.alive&&M.filter(m=>m.owner===t).length<2)M.push({x:t.x,y:t.y,time:CFG.mineDelay,owner:t})}
-function show(h,s,b,fn){running=false;screenState={h,s,b};$('exit').style.display='block';$('heading').textContent=h;$('subtitle').textContent=s;$('start').textContent=b;$('start').onclick=fn;$('overlay').style.display='grid'}function begin(){saveSolo(stage,lives);$('player-picker').hidden=true;init();screenState=null;$('online').style.display='none';$('exit').style.display='none';running=true;$('overlay').style.display='none'}function kill(t){if(!t.alive)return;t.alive=false;burst(t.x,t.y,'#ec9b39',35);if((t===p||t===p2)&&!p.alive&&(!p2||!p2.alive)){lives--;saveSolo(lives ? stage : 1, lives || CFG.lives);hud();show(lives?'TANK LOST':'GAME OVER','残機 '+lives,'RETRY',()=>{if(!lives){stage=1;lives=CFG.lives}begin()})}}
-function globalPlayer(){return p}function update(dt){clock+=dt;for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,(move.x-move.sx)/40,(move.y-move.sy)/40,dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>b.owner!==e&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(blocked((e.x+p.x)/2,(e.y+p.y)/2,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0){fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+Math.random()*1.6}}
+function show(h,s,b,fn){running=false;updatePauseButton();screenState={h,s,b};$('exit').style.display='block';$('heading').textContent=h;$('subtitle').textContent=s;$('start').textContent=b;$('start').onclick=fn;$('overlay').style.display='grid'}function begin(){saveSolo(stage,lives);$('player-picker').hidden=true;init();screenState=null;$('online').style.display='none';$('exit').style.display='none';running=true;updatePauseButton();$('overlay').style.display='none'}function kill(t){if(!t.alive)return;t.alive=false;burst(t.x,t.y,'#ec9b39',35);if((t===p||t===p2)&&!p.alive&&(!p2||!p2.alive)){lives--;saveSolo(lives ? stage : 1, lives || CFG.lives);hud();show(lives?'TANK LOST':'GAME OVER','残機 '+lives,'RETRY',()=>{if(!lives){stage=1;lives=CFG.lives}begin()})}}
+function globalPlayer(){return p}function update(dt){clock+=dt;for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>b.owner!==e&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(blocked((e.x+p.x)/2,(e.y+p.y)/2,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0){fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+Math.random()*1.6}}
 for(let b of B){if(b.dead)continue;b.age+=dt;let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.5));for(let i=0;i<steps;i++){let nx=b.x+b.vx*dt/steps,ny=b.y+b.vy*dt/steps,hx=blocked(nx,b.y,3,true),hy=blocked(b.x,ny,3,true);if(hx||hy||blocked(nx,ny,3,true)){burst(b.x,b.y,'#eee2bf',6);if(b.n<=0){b.dead=true;break}b.n--;if(hx||!hy)b.vx=-b.vx;if(hy)b.vy=-b.vy;nx=b.x+b.vx*dt/steps;ny=b.y+b.vy*dt/steps;if(blocked(nx,ny,3,true)){nx=b.x;ny=b.y}}b.x=nx;b.y=ny;for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&(t!==b.owner||b.age>.12)&&dist(b,t)<17){kill(t);b.dead=true;break}if(b.dead)break;for(let o of B)if(o!==b&&!o.dead&&dist(b,o)<7){b.dead=o.dead=true;burst(b.x,b.y,'#fff0c4');break}if(b.dead)break}b.sm+=dt;if(!b.dead&&b.sm>.035){b.sm=0;P.push({x:b.x,y:b.y,r:2,vx:0,vy:0,life:.9,max:.9,color:b.fast?'#a49f93':'#f8f5ed',grow:8})}if(b.age>20)b.dead=true}
 for(let m of M){m.time-=dt;for(let b of B)if(!b.dead&&dist(b,m)<12){m.time=0;b.dead=true}}let again=true;while(again){again=false;for(let m of M)if(m.time<=0&&!m.exploded){again=true;m.exploded=true;burst(m.x,m.y,'#f0a03a',45);for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&dist(t,m)<CFG.mineRadius)kill(t);for(let n of M)if(dist(m,n)<CFG.mineRadius)n.time=0;walls=walls.filter(w=>!w.soft||Math.hypot(m.x-clamp(m.x,w.x,w.x+w.w),m.y-clamp(m.y,w.y,w.y+w.h))>CFG.mineRadius)}}M=M.filter(m=>!m.exploded);B=B.filter(b=>!b.dead);hud();if(running&&E.every(e=>!e.alive)){saveSolo(stage===100?1:stage+1,stage===100?CFG.lives:lives,stage);if(stage===100)show('ALL MISSIONS CLEAR','全100ステージ制覇！','RESTART',()=>{stage=1;lives=CFG.lives;begin()});else show('MISSION CLEAR','次の戦場へ','NEXT',()=>{stage++;begin()})}}
 function drawTank(t){if(!t.alive)return;if(t.k===7&&t.flash<=0&&Math.sin(clock*1.5)>0)return;g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='#0003';g.fillRect(-14,-12,35,30);for(let y of [-15,8]){g.fillStyle='#393630';g.fillRect(-17,y,34,7);g.strokeStyle='#6b655a';for(let x=-15;x<17;x+=5){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+7);g.stroke()}}g.fillStyle=t.color;g.fillRect(-15,-10,30,20);g.fillStyle='#ffffff35';g.fillRect(-13,-9,26,3);g.restore();g.save();g.translate(t.x,t.y);g.rotate(t.t);g.fillStyle='#302c25';g.fillRect(1,-4,27,8);g.fillStyle=t.color;g.fillRect(1,-3,25,5);g.beginPath();g.arc(0,0,10,0,7);g.fill();g.strokeStyle='#0005';g.stroke();if(t.flash>0){g.fillStyle='#fff1a4';g.beginPath();g.arc(31,0,6,0,7);g.fill()}g.restore()}
@@ -145,18 +173,70 @@ function draw(dt){g.fillStyle='#cfba95';g.fillRect(0,0,W,H);for(let y=0;y<H;y+=2
 function localTank(){return mode==='guest'?p2:p}
 function send(msg){if(conn&&conn.open)conn.send(msg)}
 function action(kind){let t=localTank();if(!t||!t.alive)return;if(mode==='guest')send({kind,angle:t.t,stage});else if(kind==='mine')plant(t);else fire(t)}
-function guestFrame(dt){if(!running||!p2)return;clock+=dt;if(aim)p2.t=Math.atan2(aim.y-p2.y,aim.x-p2.x);if(aim&&!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){action('mine');aim.mined=true}if(aim)p2.t=Math.atan2(aim.y-p2.y,aim.x-p2.x);if(performance.now()-netTick>40){netTick=performance.now();send({kind:'input',stage,dx:move?clamp((move.x-move.sx)/40,-1,1):+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),dy:move?clamp((move.y-move.sy)/40,-1,1):+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),angle:p2.t})}}
+function guestFrame(dt){if(!running||!p2)return;clock+=dt;if(aim)p2.t=Math.atan2(aim.y-p2.y,aim.x-p2.x);if(aim&&!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){action('mine');aim.mined=true}if(aim)p2.t=Math.atan2(aim.y-p2.y,aim.x-p2.x);if(performance.now()-netTick>40){netTick=performance.now();send({kind:'input',stage,dx:move?stickMotion()[0]:+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),dy:move?stickMotion()[1]:+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),angle:p2.t})}}
 function sendState(){let tanks=[p,p2,...E];send({kind:'state',p,p2,E,B:B.map(b=>({...b,owner:tanks.indexOf(b.owner)})),M:M.map(m=>({...m,owner:tanks.indexOf(m.owner)})),P,walls,stage,lives,running,clock,screenState})}
-function acceptState(d){if(d.kind!=='state')return;let changed=stage!==d.stage||running!==d.running;if(changed)move=aim=null;({p,p2,E,B,M,P,walls,stage,lives,running,clock,screenState}=d);let tanks=[p,p2,...E];B.forEach(b=>b.owner=tanks[b.owner]);M.forEach(m=>m.owner=tanks[m.owner]);hud();$('online').style.display='none';$('exit').style.display=running?'none':'block';$('overlay').style.display=running?'none':'grid';if(!running){$('heading').textContent=screenState?.h||'WAIT';$('subtitle').textContent='ホストの操作を待っています';$('start').style.display='none'}}
-function status(h,msg){running=false;$('overlay').style.display='grid';$('heading').textContent=h;$('subtitle').textContent=msg;$('start').style.display='none';$('online').style.display='none';$('exit').style.display='block'}
+function acceptState(d){if(d.kind!=='state')return;let changed=stage!==d.stage||running!==d.running;if(changed)move=aim=null;({p,p2,E,B,M,P,walls,stage,lives,running,clock,screenState}=d);updatePauseButton();let tanks=[p,p2,...E];B.forEach(b=>b.owner=tanks[b.owner]);M.forEach(m=>m.owner=tanks[m.owner]);hud();$('online').style.display='none';$('exit').style.display=running?'none':'block';$('overlay').style.display=running?'none':'grid';if(!running){$('heading').textContent=screenState?.h||'WAIT';$('subtitle').textContent='ホストの操作を待っています';$('start').style.display='none'}}
+function status(h,msg){running=false;updatePauseButton();$('overlay').style.display='grid';$('heading').textContent=h;$('subtitle').textContent=msg;$('start').style.display='none';$('online').style.display='none';$('exit').style.display='block'}
 function fail(msg){status('通信終了',msg);if(peer)peer.destroy();conn=null;mode='solo'}
 function setup(cn){conn=cn;cn.on('open',()=>{if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.lives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(!d||typeof d!=='object')return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>fail('相手との接続が切れました'));cn.on('error',()=>fail('通信エラー'))}
 function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>fail('接続エラー: '+e.type));return x}
 function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v051-'+code);if(!peer)return;peer.on('open',()=>status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(conn){cn.on('open',()=>cn.close());return}setup(cn)})}
 function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v051-'+code,{reliable:true}))) }
 
-const stick={x:85,y:415,r:55};function drawStick(){if(!running)return;g.save();g.globalAlpha=.45;g.fillStyle='#292720';g.strokeStyle='#eee4d1';g.lineWidth=2;g.beginPath();g.arc(stick.x,stick.y,stick.r,0,Math.PI*2);g.fill();g.stroke();let dx=move?move.x-move.sx:0,dy=move?move.y-move.sy:0,n=Math.max(40,Math.hypot(dx,dy));g.fillStyle='#eee4d1';g.beginPath();g.arc(stick.x+dx/n*35,stick.y+dy/n*35,19,0,Math.PI*2);g.fill();g.restore()}
-function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}c.onpointerdown=e=>{if(!running)return;e.preventDefault();c.setPointerCapture(e.pointerId);let q=point(e);if(e.pointerType==='mouse'){localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x);if(e.button===2)action("mine");else action("fire");return}if(Math.hypot(q.x-stick.x,q.y-stick.y)<=stick.r){if(!move)move={...q,sx:stick.x,sy:stick.y,id:e.pointerId};return}if(!aim){aim={...q,sx:q.x,sy:q.y,id:e.pointerId,time:performance.now(),travel:0,mined:false};localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)}};c.onpointermove=e=>{let q=point(e);if(move&&move.id===e.pointerId)Object.assign(move,q);if(aim&&aim.id===e.pointerId){Object.assign(aim,q);aim.travel=Math.max(aim.travel,Math.hypot(q.x-aim.sx,q.y-aim.sy))}if(e.pointerType==='mouse'&&localTank())localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)};function release(e){if(move&&move.id===e.pointerId)move=null;if(aim&&aim.id===e.pointerId){if(running&&!aim.mined&&e.type==='pointerup'){localTank().t=Math.atan2(aim.y-localTank().y,aim.x-localTank().x);action("fire")}aim=null}}c.onpointerup=release;c.onpointercancel=release;c.oncontextmenu=e=>e.preventDefault();window.addEventListener('keydown',e=>{keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};move=aim=null});$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();$('start').addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();$('start').click()}});c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});renderSoloTitle();function loop(now){let dt=Math.min(.025,(now-last)/1000||.016);last=now;if(mode==='guest'){guestFrame(dt);}else if(running)update(dt);if(mode==='host'&&conn&&conn.open&&now-netTick>50){netTick=now;sendState()}draw(dt);drawStick();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+const stick = {x: 85, y: 415, r: 60};
+const sensitivity = $('stick-sensitivity');
+try {
+  const stored = localStorage.getItem('tanksStickSensitivity');
+  if (['54','42','31'].includes(stored)) sensitivity.value = stored;
+} catch {}
+sensitivity.onchange = () => {
+  try { localStorage.setItem('tanksStickSensitivity', sensitivity.value); } catch {}
+};
+function stickMotion() {
+  if (!move) return [0, 0];
+  const dx = move.x - move.sx, dy = move.y - move.sy;
+  const distance = Math.hypot(dx, dy);
+  const magnitude = clamp((distance - 5) / (Number(sensitivity.value) - 5), 0, 1);
+  return distance ? [dx / distance * magnitude, dy / distance * magnitude] : [0, 0];
+}
+function drawStick() {
+  if (!running) return;
+  const x = move?.sx ?? stick.x, y = move?.sy ?? stick.y;
+  const [dx, dy] = stickMotion();
+  g.save();
+  g.globalAlpha = .6;
+  g.fillStyle = '#292720';
+  g.strokeStyle = '#eee4d1';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(x, y, stick.r, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = '#eee4d1';
+  g.beginPath();
+  g.arc(x + dx * 35, y + dy * 35, 19, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+const gameMenu = $('game-menu');
+function updatePauseButton() {
+  $('pause-button').hidden = !running;
+}
+function openGameMenu() {
+  if (gameMenu.open || !running) return;
+  keys = {};
+  move = aim = null;
+  $('pause-status').textContent = mode === 'solo' ? '一時停止中' : 'オンライン対戦はメニュー表示中も進みます。';
+  gameMenu.showModal();
+}
+$('pause-button').onclick = openGameMenu;
+$('resume').onclick = () => gameMenu.close();
+document.addEventListener('gesturestart', event => event.preventDefault(), {passive:false});
+document.addEventListener('gesturechange', event => event.preventDefault(), {passive:false});
+document.addEventListener('wheel', event => {
+  if (event.ctrlKey) event.preventDefault();
+}, {passive:false});
+function point(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}c.onpointerdown=e=>{if(!running||gameMenu.open)return;e.preventDefault();c.setPointerCapture(e.pointerId);let q=point(e);if(e.pointerType==='mouse'){localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x);if(e.button===2)action("mine");else action("fire");return}if(q.x < W*.26 && q.y > H*.64){if(!move)move={...q,sx:q.x,sy:q.y,id:e.pointerId};return}if(!aim){aim={...q,sx:q.x,sy:q.y,id:e.pointerId,time:performance.now(),travel:0,mined:false};localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)}};c.onpointermove=e=>{let q=point(e);if(move&&move.id===e.pointerId)Object.assign(move,q);if(aim&&aim.id===e.pointerId){Object.assign(aim,q);aim.travel=Math.max(aim.travel,Math.hypot(q.x-aim.sx,q.y-aim.sy))}if(e.pointerType==='mouse'&&localTank())localTank().t=Math.atan2(q.y-localTank().y,q.x-localTank().x)};function release(e){if(move&&move.id===e.pointerId)move=null;if(aim&&aim.id===e.pointerId){if(running&&!aim.mined&&e.type==='pointerup'){localTank().t=Math.atan2(aim.y-localTank().y,aim.x-localTank().x);action("fire")}aim=null}}c.onpointerup=release;c.onpointercancel=release;c.onlostpointercapture=release;c.oncontextmenu=e=>e.preventDefault();window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!gameMenu.open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};move=aim=null});$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});renderSoloTitle();function loop(now){let dt=Math.min(.025,(now-last)/1000||.016);last=now;if(mode==='guest'){guestFrame(dt);}else if(running && (mode !== 'solo' || !gameMenu.open))update(dt);if(mode==='host'&&conn&&conn.open&&now-netTick>50){netTick=now;sendState()}draw(dt);drawStick();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {
     console.warn('Service worker registration failed', error);

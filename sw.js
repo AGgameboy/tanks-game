@@ -1,5 +1,5 @@
 const cachePrefix = 'tanks-game-shell-';
-const cacheName = cachePrefix + '053';
+const cacheName = cachePrefix + '054';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = [shell, ...['manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
