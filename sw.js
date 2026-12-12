@@ -1,8 +1,8 @@
 const cachePrefix = 'tanks-game-shell-';
-const cacheName = cachePrefix + '200';
+const cacheName = cachePrefix + '201';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
-const assets = [shell, ...['audio.js?v=2.0.0', 'missions.js?v=2.0.0', 'garage.js?v=2.0.0', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
+const assets = [shell, ...['audio.js?v=2.0.1', 'missions.js?v=2.0.1', 'garage.js?v=2.0.1', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
   .map(path => new URL(path, scope).href)];
 
 self.addEventListener('install', event => {
