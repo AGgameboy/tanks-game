@@ -22,8 +22,9 @@ for (const [i, map] of maps.entries()) {
   for (const [j, wall] of map.walls.entries()) {
     assert(wall.slice(0, 4).every(Number.isInteger) && wall[2] > 0 && wall[3] > 0, label);
     assert(['wall', 'soft', 'hole'].includes(wall[4]), label);
-    assert(inside(wall, 0), label + ': wall near perimeter ' + wall);
-    for (const other of map.walls.slice(0, j)) assert(gap(wall, other) === 0 || gap(wall, other) >= 44, label + ': narrow passage');
+    assert(Math.min(wall[2],wall[3])===24 && Math.max(wall[2],wall[3])>=104,label+' malformed stroke');
+    assert(inside(wall, 100), label + ': wall near perimeter ' + wall);
+    for (const other of map.walls.slice(0, j)) assert(gap(wall, other) === 0 || gap(wall, other) >= 52, label + ': narrow passage');
   }
   const positions = [...map.spawns, ...map.enemies].map(([x, y]) => [x, y, 0, 0]);
   for (const [j, spawn] of positions.entries()) {

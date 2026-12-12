@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.1.0</title>
+<title>TANKS 2.2.0</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -157,7 +157,7 @@ select { font-size: 16px !important; }
 </style>
 </head>
 <body>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.1.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.2.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -178,7 +178,7 @@ select { font-size: 16px !important; }
   <div id="garage-list"></div>
   <form method="dialog"><button autofocus>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.1.0"></script><script src="missions.js?v=2.1.0"></script><script src="garage.js?v=2.1.0"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.2.0"></script><script src="missions.js?v=2.2.0"></script><script src="garage.js?v=2.2.0"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100,maps:[[[380,130,40,240]],[[180,100,40,180],[580,220,40,180],[350,230,100,40]],[[160,160,180,40],[460,300,180,40],[380,40,40,140],[380,320,40,140]],[[180,80,40,160],[180,300,40,120],[360,180,80,140],[580,80,40,160],[580,300,40,120]],[[120,120,160,40],[520,120,160,40],[120,340,160,40],[520,340,160,40],[380,190,40,120]]]};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -255,7 +255,11 @@ function init() {
   p2 = coOp ? Object.assign(tank(...mission.spawns[1], -1), garage.stats(conn?.metadata?.loadout), {color:'#b64c43'}) : null;
   walls = mission.walls.map(([x,y,w,h,kind]) => ({x,y,w,h,kind,soft:kind === 'soft'}));
   const placements = coOp ? mission.enemies : mission.enemies.slice(0, -2);
-  E = placements.map(([x,y,kind]) => tank(x,y,kind));
+  E = placements.map(([x,y,kind],i) => {
+    const enemy = tank(x,y,kind);
+    enemy.cool = 2 + mission.delay + i * .48 + Math.random() * .25;
+    return enemy;
+  });
   B = []; M = []; P = [];
   resetControls();
   remote = {};
@@ -328,7 +332,7 @@ function pursuit(e,target){
 }
 function globalPlayer(){return p}function update(dt){clock+=dt;for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>b.owner!==e&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
 if(e.speed && !threat && (!clearRoute(e,p,16) || blocked(e.x+Math.cos(angle)*18,e.y+Math.sin(angle)*18,16)))angle=pursuit(e,p);
-drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(!clearRoute(e,p,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0){if(clearRoute(e,p,3,true)||e.k===3||e.k===8)fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+Math.random()*1.6}}
+drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(!clearRoute(e,p,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0){if(clearRoute(e,p,3,true)||e.k===3||e.k===8)fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+missionMaps[stage-1].delay+Math.random()*1.6}}
 for(let b of B){if(b.dead)continue;b.age+=dt;let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.5));for(let i=0;i<steps;i++){let nx=b.x+b.vx*dt/steps,ny=b.y+b.vy*dt/steps,hx=blocked(nx,b.y,3,true),hy=blocked(b.x,ny,3,true);if(hx||hy||blocked(nx,ny,3,true)){playTankSound('ricochet');burst(b.x,b.y,'#eee2bf',6);if(b.n<=0){b.dead=true;break}b.n--;if(hx||!hy)b.vx=-b.vx;if(hy)b.vy=-b.vy;nx=b.x+b.vx*dt/steps;ny=b.y+b.vy*dt/steps;if(blocked(nx,ny,3,true)){nx=b.x;ny=b.y}}b.x=nx;b.y=ny;for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&(t!==b.owner||b.age>.12)&&dist(b,t)<17){kill(t);b.dead=true;break}if(b.dead)break;for(let o of B)if(o!==b&&!o.dead&&dist(b,o)<7){b.dead=o.dead=true;burst(b.x,b.y,'#fff0c4');break}if(b.dead)break}b.sm+=dt;if(!b.dead&&b.sm>.035){b.sm=0;P.push({x:b.x,y:b.y,r:2,vx:0,vy:0,life:.9,max:.9,color:b.fast?'#a49f93':'#f8f5ed',grow:8})}if(b.age>20)b.dead=true}
 for(let m of M){m.time-=dt;for(let b of B)if(!b.dead&&dist(b,m)<12){m.time=0;b.dead=true}}let again=true;while(again){again=false;for(let m of M)if(m.time<=0&&!m.exploded){again=true;m.exploded=true;playTankSound('blast');burst(m.x,m.y,'#f0a03a',45);for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&dist(t,m)<CFG.mineRadius)kill(t);for(let n of M)if(dist(m,n)<CFG.mineRadius)n.time=0;walls=walls.filter(w=>!w.soft||Math.hypot(m.x-clamp(m.x,w.x,w.x+w.w),m.y-clamp(m.y,w.y,w.y+w.h))>CFG.mineRadius)}}M=M.filter(m=>!m.exploded);B=B.filter(b=>!b.dead);hud();if(running&&E.every(e=>!e.alive))clearMission()}
 function renderLifeRecovery() {

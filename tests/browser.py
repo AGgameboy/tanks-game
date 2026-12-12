@@ -5,7 +5,8 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page(service_workers='block')
     page.route('https://**/*', lambda route: route.abort())
-    page.on('pageerror', lambda err: print(err))
+    errors = []
+    page.on('pageerror', lambda err: errors.append(err))
     page.goto('http://127.0.0.1:8123/')
     print(page.evaluate("""() => {
       const check=(ok,msg)=>{if(!ok)throw Error(stage+' '+msg)};
@@ -14,7 +15,12 @@ with sync_playwright() as pw:
         init();
         check(!!p2===(mode==='host'),'second player');
         check(E.length===missionMaps[stage-1].enemies.length-(p2?0:2),'count');
-        for(const t of [p,p2].filter(Boolean)){const visible=E.filter(e=>clearRoute(e,t,3,true)).length; check(visible<=2,'opening fire');maxVisible=Math.max(maxVisible,visible)}
+        for(const t of [p,p2].filter(Boolean)){const visible=E.filter(e=>clearRoute(e,t,3,true)).length; check(visible===0,'opening fire');maxVisible=Math.max(maxVisible,visible)}
+        check(E.every((e,i)=>!i || e.cool>E[i-1].cool),'stagger');
+        if(stage>=32 && stage<=45){
+          check(E.length===(p2?5:3),'midgame count');
+          check(missionMaps[stage-1].delay>=.85,'midgame cadence');
+        }
         update(.016);
         if(p2)continue;
         for(const enemy of E){
@@ -27,14 +33,29 @@ with sync_playwright() as pw:
           if(!clearRoute(enemy,p,16))failures.push(stage);
         }
       }
-      mode='solo';stage=50;init();
+      mode='solo';stage=50;lives=2;init();
       writeSolo({stage:50,lives:2,best:49});
       check(!garage.unlocked(loadSolo()),'early unlock');
       clearMission();
       check(loadSolo().stage===51 && garage.unlocked(loadSolo()),'unlock');
+      check(lives===3 && loadSolo().lives===3 && screenState.lifeRestored,'life recovery');
       mode='host';stage=100;init();clearMission();
       check(loadSolo().stage===51,'host save');
-      mode='solo';stage=1;init();
+      mode='solo';
+      writeSolo({stage:61,lives:2,best:60,garage:{selected:1,owned:[{id:1,levels:[1,1]}]}});
+      stage=loadSolo().stage;init();
+      check(stage===61 && p.speed===140 && p.bullet===171,'saved upgrades');
+      move={surface:c,id:1,sx:50,sy:50,x:52,y:50};
+      check(stickMotion()[0]===0,'dead zone');
+      move.x=120;
+      check(stickMotion()[0]===1,'stick motion');
+      stage=1;init();
+      check(!move,'input reset');
+      p.x=290;p.y=250;p.t=0;
+      E.forEach(e=>e.cool=10);
+      fire(p);update(.14);
+      check(B.some(b=>b.vx<0),'first mission bank');
+      init();
       walls=[{x:150,y:12,w:28,h:200,soft:true,kind:'soft'}];
       E.forEach(e=>e.cool=10);
       p.x=100;p.y=100;p.t=0;fire(p);update(.14);
@@ -45,3 +66,4 @@ with sync_playwright() as pw:
       return {routes,maxVisible};
     }"""))
     browser.close()
+    assert not errors, errors
