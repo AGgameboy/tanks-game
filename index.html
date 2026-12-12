@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.0.3</title>
+<title>TANKS 2.0.4</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -114,6 +114,8 @@ select { font-size: 16px !important; }
   body.playing footer { display: none; }
 }
 
+#stick-pad { display: none; }
+
 @media (orientation: landscape) and (max-height: 540px) {
   main, body.playing main {
     width: 100%;
@@ -127,6 +129,21 @@ select { font-size: 16px !important; }
     min-height: 0;
   }
   #field { height: 100%; }
+  body.playing main {
+    display: grid;
+    grid-template-columns: clamp(96px, 14vw, 120px) minmax(0, 1fr);
+    grid-template-rows: 26px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  body.playing main > header { grid-column: 2; grid-row: 1; }
+  body.playing main > section { grid-column: 2; grid-row: 2; }
+  body.playing #stick-pad {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 10px;
+  }
 }
 
 .audio-settings { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; margin: 0; }
@@ -140,7 +157,7 @@ select { font-size: 16px !important; }
 </style>
 </head>
 <body>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.0.3</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.0.4</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -161,7 +178,7 @@ select { font-size: 16px !important; }
   <div id="garage-list"></div>
   <form method="dialog"><button autofocus>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.0.3"></script><script src="missions.js?v=2.0.3"></script><script src="garage.js?v=2.0.3"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.0.4"></script><script src="missions.js?v=2.0.4"></script><script src="garage.js?v=2.0.4"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100,maps:[[[380,130,40,240]],[[180,100,40,180],[580,220,40,180],[350,230,100,40]],[[160,160,180,40],[460,300,180,40],[380,40,40,140],[380,320,40,140]],[[180,80,40,160],[180,300,40,120],[360,180,80,140],[580,80,40,160],[580,300,40,120]],[[120,120,160,40],[520,120,160,40],[120,340,160,40],[520,340,160,40],[380,190,40,120]]]};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -421,6 +438,10 @@ function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.fr
 function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v2-'+code,{reliable:true,metadata:{loadout:garage.loadout(loadSolo())}}))) }
 
 const stick = {x: 85, y: 415, r: 60};
+const stickPad = $('stick-pad');
+const stickContext = stickPad.getContext('2d');
+const separateStick = matchMedia('(orientation: landscape) and (max-height: 540px)');
+separateStick.addEventListener('change', resetControls);
 const sensitivity = $('stick-sensitivity');
 try {
   const stored = localStorage.getItem('tanksStickSensitivity');
@@ -438,22 +459,27 @@ function stickMotion() {
 }
 function drawStick() {
   if (!running) return;
-  const x = move?.sx ?? stick.x, y = move?.sy ?? stick.y;
+  const separate = separateStick.matches;
+  const ctx = separate ? stickContext : g;
+  const x = separate ? 60 : move?.sx ?? stick.x;
+  const y = separate ? 60 : move?.sy ?? stick.y;
+  const radius = separate ? 56 : stick.r;
+  if (separate) ctx.clearRect(0, 0, stickPad.width, stickPad.height);
   const [dx, dy] = stickMotion();
-  g.save();
-  g.globalAlpha = .6;
-  g.fillStyle = '#292720';
-  g.strokeStyle = '#eee4d1';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.arc(x, y, stick.r, 0, Math.PI * 2);
-  g.fill();
-  g.stroke();
-  g.fillStyle = '#eee4d1';
-  g.beginPath();
-  g.arc(x + dx * 35, y + dy * 35, 19, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
+  ctx.save();
+  ctx.globalAlpha = .6;
+  ctx.fillStyle = separate ? '#514b3f' : '#292720';
+  ctx.strokeStyle = '#eee4d1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#eee4d1';
+  ctx.beginPath();
+  ctx.arc(x + dx * 35, y + dy * 35, 19, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 const gameMenu = $('game-menu');
 function updatePauseButton() {
@@ -479,13 +505,16 @@ document.addEventListener('gesturechange', event => event.preventDefault(), {pas
 document.addEventListener('wheel', event => {
   if (event.ctrlKey) event.preventDefault();
 }, {passive:false});
-function point(e) {
-  const rect = c.getBoundingClientRect();
-  return {x:(e.clientX - rect.left) * W / rect.width, y:(e.clientY - rect.top) * H / rect.height};
+function point(e, surface = c) {
+  const rect = surface.getBoundingClientRect();
+  return {
+    x:(e.clientX - rect.left) * surface.width / rect.width,
+    y:(e.clientY - rect.top) * surface.height / rect.height,
+  };
 }
 
-function releaseCapture(id) {
-  if (c.hasPointerCapture(id)) c.releasePointerCapture(id);
+function releaseCapture(pointer) {
+  if (pointer?.surface.hasPointerCapture(pointer.id)) pointer.surface.releasePointerCapture(pointer.id);
 }
 
 function sendNeutralInput() {
@@ -497,7 +526,7 @@ function resetControls() {
   keys = {};
   move = aim = null;
   for (const pointer of pointers) {
-    if (pointer) releaseCapture(pointer.id);
+    releaseCapture(pointer);
   }
   sendNeutralInput();
 }
@@ -506,36 +535,40 @@ function inViewport(e) {
   return e.clientX >= 0 && e.clientY >= 0 && e.clientX < innerWidth && e.clientY < innerHeight;
 }
 
-c.onpointerdown = e => {
+function startPointer(e) {
   const tank = localTank();
   if (!running || gameMenu.open || !tank?.alive) return;
   e.preventDefault();
-  const q = point(e);
-  if (e.pointerType === 'mouse') {
+  const surface = e.currentTarget;
+  const q = point(e, surface);
+  if (surface === c && e.pointerType === 'mouse') {
     tank.t = Math.atan2(q.y - tank.y, q.x - tank.x);
     action(e.button === 2 ? 'mine' : 'fire');
     return;
   }
-  const steering = q.x < W * .26 && q.y > H * .64;
+  const steering = surface === stickPad || (!separateStick.matches && q.x < W * .26 && q.y > H * .64);
   if (steering ? move : aim) return;
-  c.setPointerCapture(e.pointerId);
-  const pointer = {...q, sx:q.x, sy:q.y, id:e.pointerId};
+  surface.setPointerCapture(e.pointerId);
+  const pointer = {...q, sx:q.x, sy:q.y, id:e.pointerId, surface};
   if (steering) {
     move = pointer;
   } else {
     aim = {...pointer, time:performance.now(), travel:0, mined:false};
     tank.t = Math.atan2(q.y - tank.y, q.x - tank.x);
   }
-};
+}
 
 function finishPointer(e, fireOnRelease = false) {
   if (move?.id === e.pointerId) {
+    const pointer = move;
     move = null;
+    releaseCapture(pointer);
     sendNeutralInput();
   }
   if (aim?.id === e.pointerId) {
     const shot = aim;
     aim = null;
+    releaseCapture(shot);
     const tank = localTank();
     if (fireOnRelease && running && !gameMenu.open && !shot.mined && tank?.alive) {
       const q = point(e);
@@ -543,30 +576,33 @@ function finishPointer(e, fireOnRelease = false) {
       action('fire');
     }
   }
-  releaseCapture(e.pointerId);
 }
 
-c.onpointermove = e => {
+function movePointer(e) {
   if (!inViewport(e)) {
     finishPointer(e);
     return;
   }
-  const q = point(e);
+  const q = point(e, e.currentTarget);
   if (move?.id === e.pointerId) Object.assign(move, q);
   if (aim?.id === e.pointerId) {
     Object.assign(aim, q);
     aim.travel = Math.max(aim.travel, Math.hypot(q.x - aim.sx, q.y - aim.sy));
   }
   const tank = localTank();
-  if (e.pointerType === 'mouse' && tank) tank.t = Math.atan2(q.y - tank.y, q.x - tank.x);
-};
+  if (e.currentTarget === c && e.pointerType === 'mouse' && tank) tank.t = Math.atan2(q.y - tank.y, q.x - tank.x);
+}
+for (const surface of [c, stickPad]) {
+  surface.onpointerdown = startPointer;
+  surface.onpointermove = movePointer;
+  surface.onlostpointercapture = e => finishPointer(e);
+  surface.oncontextmenu = e => e.preventDefault();
+}
 window.addEventListener('pointerup', e => finishPointer(e, inViewport(e)), true);
 window.addEventListener('pointercancel', e => finishPointer(e), true);
 window.addEventListener('pointerout', e => {
   if (!e.relatedTarget && !inViewport(e)) finishPointer(e);
 }, true);
-c.onlostpointercapture = e => finishPointer(e);
-c.oncontextmenu = e => e.preventDefault();
 window.addEventListener('blur', resetControls);
 window.addEventListener('pagehide', resetControls);
 window.addEventListener('resize', resetControls);
