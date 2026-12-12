@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.0.2</title>
+<title>TANKS 2.0.3</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -114,6 +114,21 @@ select { font-size: 16px !important; }
   body.playing footer { display: none; }
 }
 
+@media (orientation: landscape) and (max-height: 540px) {
+  main, body.playing main {
+    width: 100%;
+    height: calc(100dvh - var(--top) - var(--bottom));
+    display: flex;
+    flex-direction: column;
+  }
+  main > header, main > footer { flex-shrink: 0; }
+  main > section {
+    flex: 1;
+    min-height: 0;
+  }
+  #field { height: 100%; }
+}
+
 .audio-settings { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; margin: 0; }
 .audio-settings label { font-size: .85rem; }
 .audio-settings input { width: 100%; min-width: 0; accent-color: #d4b37a; }
@@ -125,7 +140,7 @@ select { font-size: 16px !important; }
 </style>
 </head>
 <body>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.0.2</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="800" height="500"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>ガレージ</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.0.3</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -146,7 +161,7 @@ select { font-size: 16px !important; }
   <div id="garage-list"></div>
   <form method="dialog"><button autofocus>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.0.2"></script><script src="missions.js?v=2.0.2"></script><script src="garage.js?v=2.0.2"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.0.3"></script><script src="missions.js?v=2.0.3"></script><script src="garage.js?v=2.0.3"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100,maps:[[[380,130,40,240]],[[180,100,40,180],[580,220,40,180],[350,230,100,40]],[[160,160,180,40],[460,300,180,40],[380,40,40,140],[380,320,40,140]],[[180,80,40,160],[180,300,40,120],[360,180,80,140],[580,80,40,160],[580,300,40,120]],[[120,120,160,40],[520,120,160,40],[120,340,160,40],[520,340,160,40],[380,190,40,120]]]};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
