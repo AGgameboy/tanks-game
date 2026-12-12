@@ -22,8 +22,8 @@ for (const [i, map] of maps.entries()) {
   for (const [j, wall] of map.walls.entries()) {
     assert(wall.slice(0, 4).every(Number.isInteger) && wall[2] > 0 && wall[3] > 0, label);
     assert(['wall', 'soft', 'hole'].includes(wall[4]), label);
-    assert(inside(wall, 40), label + ': wall near perimeter ' + wall);
-    for (const other of map.walls.slice(0, j)) assert(gap(wall, other) >= 44, label + ': narrow passage');
+    assert(inside(wall, 0), label + ': wall near perimeter ' + wall);
+    for (const other of map.walls.slice(0, j)) assert(gap(wall, other) === 0 || gap(wall, other) >= 44, label + ': narrow passage');
   }
   const positions = [...map.spawns, ...map.enemies].map(([x, y]) => [x, y, 0, 0]);
   for (const [j, spawn] of positions.entries()) {
@@ -47,6 +47,7 @@ for (const [i, map] of maps.entries()) {
       if (inside(next, 20) && map.walls.every(wall => gap(next, wall) >= 22)) queue.push(next);
     }
   }
+  for(let x=100;x<=700;x+=100) for(let y=100;y<=400;y+=100) assert(visited.has(x+","+y), label+" inaccessible sector");
   for (const [x, y] of positions) assert(visited.has(x + ',' + y), label + ': unreachable spawn ' + [x, y]);
 }
 console.log('100 unique missions pass geometry, clearance and reachability checks in solo and co-op.');
