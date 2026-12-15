@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.3.0-dev</title>
+<title>TANKS 2.3.0</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -157,7 +157,7 @@ select { font-size: 16px !important; }
 </style>
 </head>
 <body>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.3.0-dev</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.3.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -178,7 +178,7 @@ select { font-size: 16px !important; }
   <div id="garage-list"></div>
   <form method="dialog"><button autofocus>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.3.0-dev"></script><script src="missions.js?v=2.3.0-dev"></script><script src="terrain.js?v=2.3.0-dev"></script><script src="garage.js?v=2.3.0-dev"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.3.0"></script><script src="missions.js?v=2.3.0"></script><script src="terrain.js?v=2.3.0"></script><script src="garage.js?v=2.3.0"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,lives:3,totalStages:100};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.lives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -187,9 +187,7 @@ function tank(x,y,k){let [color,speed,bullet,bounce,max]=k<0?['#397bb5',CFG.play
 function blocked(x,y,r,shot=false){return x-r<12||x+r>788||y-r<12||y+r>488||walls.some(w=>(!shot||w.kind!=='hole')&&Math.hypot(x-clamp(x,w.x,w.x+w.w),y-clamp(y,w.y,w.y+w.h))<r)}
 let player = 0;
 try { player = localStorage.getItem('tanksPlayer') === '1' ? 1 : 0; } catch {}
-function loadSolo() {
-  let data;
-  try { data = JSON.parse(localStorage.getItem('tanksSolo.player' + (player + 1))); } catch {}
+function normalizeSolo(data) {
   const valid = (value, min, max, fallback) =>
     Number.isInteger(value) && value >= min && value <= max ? value : fallback;
   const best = valid(data?.best, 0, CFG.totalStages, 0);
@@ -200,12 +198,40 @@ function loadSolo() {
     garage: garage.normalize(best, data?.garage),
   };
 }
+// Never let a rollback client write the new garage format or the immutable snapshot.
+function soloKey(slot) { return 'tanksSolo.v230.player' + slot; }
+function prepareSolo(slot) {
+  const key = soloKey(slot);
+  const old = localStorage.getItem('tanksSolo.player' + slot);
+  const backup = 'tanksSolo.backup.v220.player' + slot;
+  if (old !== null && localStorage.getItem(backup) === null) {
+    localStorage.setItem(backup, old);
+  }
+  const current = localStorage.getItem(key);
+  if (current !== null) return normalizeSolo(JSON.parse(current));
+  if (old === null) return normalizeSolo(null);
+  const migrated = normalizeSolo(JSON.parse(old));
+  localStorage.setItem(key, JSON.stringify(migrated));
+  return migrated;
+}
+let saveWarning = false;
+function warnSave() {
+  if (!saveWarning) alert('セーブを読み書きできません。保存設定と空き容量を確認し、再読み込みしてください。');
+  saveWarning = true;
+}
+function loadSolo(slot = player + 1) {
+  try { return prepareSolo(slot); }
+  catch { warnSave(); return normalizeSolo(null); }
+}
+for (const slot of [1,2]) loadSolo(slot);
 function writeSolo(progress) {
+  if (saveWarning) return false;
   try {
-    localStorage.setItem('tanksSolo.player' + (player + 1), JSON.stringify(progress));
+    prepareSolo(player + 1);
+    localStorage.setItem(soloKey(player + 1), JSON.stringify(progress));
     return true;
   } catch {
-    alert('この端末にセーブできませんでした。ブラウザの保存設定を確認してください。');
+    warnSave();
     return false;
   }
 }
@@ -703,7 +729,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&!gameMenu.
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(error => {
     console.warn('Service worker registration failed', error);
   });

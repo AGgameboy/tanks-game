@@ -102,11 +102,11 @@ with sync_playwright() as pw:
     touch('touchEnd',[])
     assert page.evaluate('M.length===1')
     print('Rewards, reload, 5 shells, mine, state round trip and emulated touch passed')
-    page.evaluate("navigator.serviceWorker.register('./sw.js')")
+    page.wait_for_function("navigator.serviceWorker.controller !== null")
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.context.set_offline(True)
     page.reload(wait_until='domcontentloaded')
     assert page.evaluate('missionMaps.length===100 && typeof terrain==="function" && p.speed===128')
-    print('Offline shell passed (manual registration on localhost)')
+    print('Offline shell passed (automatic registration on localhost)')
     assert not errors,errors
     browser.close()
