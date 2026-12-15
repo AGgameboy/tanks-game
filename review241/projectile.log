@@ -1,0 +1,5 @@
+RGBA body and shadow vs 2.3.0: {'cases': 224, 'differences': 0}
+630 ticks: identical RNG counts and non-particle host packets. State SHA256 0ce96603ea7b78d845ccea7f5a81a8adc7c0a5d9db8de3e58b7b4344e4e98a3a
+Peak JSON characters including visual particles (2.4.0 / 2.4.1): 7549 7469
+Flight and wall contact: 5 shells + ordinary and fast enemy shots PASS
+Guest smoke follows velocity, one sample per snapshot PASS
