@@ -121,39 +121,89 @@ function tankDetails(t){
   g.restore();
 }
 
-function projectile(b){
-  g.save();g.translate(b.x,b.y);g.rotate(Math.atan2(b.vy,b.vx));
-  const type=b.shell??(b.fast?1:0);
-  if(b.owner?.k>=0){
-    g.strokeStyle='#bc2210';g.lineWidth=2;g.beginPath();g.arc(0,0,7,0,7);g.stroke();
-  }
-  g.fillStyle='#262322';
-  if(type===4){
-    g.beginPath();g.arc(0,0,6,0,7);g.fill();
-    g.fillStyle='#ff8633';g.fillRect(-4,-4,3,3);
-  } else {
-    if(type===2){
-      g.fillStyle='#68ceff88';g.beginPath();g.arc(0,0,8,0,7);g.fill();
+// Draw all trails before any shell, including on guest frames. Never consume game RNG.
+function projectileTrail(b){
+  const rocket=b.shell===1 || (b.shell==null && b.fast);
+  if(!rocket && b.shell!==3)return;
+  g.save();
+  g.translate(b.x,b.y);
+  g.rotate(Math.atan2(b.vy,b.vx));
+  if(rocket){
+    const tail=21+3*Math.sin(b.age*58);
+    for(const [length,width,color] of [[tail,2.8,'#ff6719'],[tail*.74,1.8,'#ffcf39'],[11,1,'#fff9cf']]){
+      g.fillStyle=color;
+      g.beginPath();
+      g.moveTo(-7,-width);
+      g.lineTo(-length,0);
+      g.lineTo(-7,width);
+      g.fill();
     }
-    if(type===1){
-      g.fillStyle='#ff721a';g.beginPath();g.moveTo(-6,-4);g.lineTo(-21,0);g.lineTo(-6,4);g.fill();
-      g.fillStyle='#fff39b';g.fillRect(-14,-1,9,2);
-    }
-    if(type===3){g.fillStyle='#e5f7ffbc';g.fillRect(-36,-1,35,2)}
-    const len=[6,9,6,12][type],r=type===3?2:3.5;
-    g.fillStyle=['#494b52','#a5411a','#168aca','#404953'][type];
-    g.beginPath();g.moveTo(-len,-r);g.lineTo(len-4,-r);g.lineTo(len,0);
-    g.lineTo(len-4,r);g.lineTo(-len,r);g.closePath();g.fill();
-    g.fillStyle=type===2?'#baffff':'#fff';g.fillRect(-len+1,-r+1,len*2-5,1.5);
+  }else{
+    g.fillStyle='#ceefff75';
+    g.fillRect(-36,-.5,29,1);
+    g.fillStyle='#f5ffff';
+    g.fillRect(-22,-.5,15,1);
   }
   g.restore();
 }
 
+// Common body and shadow from c530d20, independent of owner, speed and shell type.
+function projectile(b){
+  g.save();
+  g.translate(b.x,b.y);
+  g.rotate(Math.atan2(b.vy,b.vx));
+  g.fillStyle='#0003';
+  g.fillRect(-6,3,13,5);
+  const grad=g.createLinearGradient(0,-3,0,3);
+  grad.addColorStop(0,'#f7ebbe');
+  grad.addColorStop(.45,'#bfa463');
+  grad.addColorStop(1,'#6d5835');
+  g.fillStyle=grad;
+  g.beginPath();
+  g.moveTo(-6,-3);
+  g.lineTo(2,-3);
+  g.quadraticCurveTo(9,0,2,3);
+  g.lineTo(-6,3);
+  g.closePath();
+  g.fill();
+  g.restore();
+}
+
+// Keep the longer legacy smoke local instead of retransmitting it in every P snapshot.
+const vapor=[];
+let lastGuestShots, smokeStage;
+function drawSmoke(dt){
+  if(smokeStage!==stage){
+    vapor.length=0;
+    smokeStage=stage;
+  }
+  // Each guest snapshot has a new bullet array. Sample each snapshot only once.
+  if(mode==='guest' && lastGuestShots!==B){
+    lastGuestShots=B;
+    if(running)for(const b of B)smoke(b);
+  }
+  let count=0;
+  for(const s of vapor){
+    s.life-=dt;
+    if(s.life<=0)continue;
+    vapor[count++]=s;
+    s.r+=dt*s.grow;
+    g.globalAlpha=s.life/s.max*.7;
+    g.fillStyle=s.color;
+    g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill();
+  }
+  vapor.length=count;
+  g.globalAlpha=1;
+}
+
 function smoke(b){
-  if(b.shell===3||P.length>240)return;
-  const rocket=b.shell===1||(!b.shell&&b.fast);
-  const life=rocket?.48:.14;
-  P.push({x:b.x,y:b.y,r:1.5,vx:0,vy:0,life,max:life,color:b.shell===2?'#9beaff':'#fff',grow:7});
+  if(b.shell>=2 || vapor.length>=240)return;
+  if(b.shell===1 || (b.shell==null && b.fast)){
+    const offset=13/Math.hypot(b.vx,b.vy);
+    vapor.push({x:b.x-b.vx*offset,y:b.y-b.vy*offset,r:2,life:.48,max:.48,color:'#fff',grow:8});
+  }else{
+    vapor.push({x:b.x,y:b.y,r:2,life:.9,max:.9,color:'#f8f5ed',grow:8});
+  }
 }
 
 let rewardTimer;

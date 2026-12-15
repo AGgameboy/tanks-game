@@ -1,0 +1,30 @@
+200 unique arenas, connected 50px cells: 23368
+Stages 1–100 same as 2.3.0
+tests/browser.py
+{'routes': 578, 'maxVisible': 0}
+tests/review.py
+{'soft': 215, 'hole': 265, 'wood': 2899, 'gate': 68, 'chain': 120, 'slide': 65, 'joins': 2468}
+Rewards, reload, 5 shells, mine, state round trip and emulated touch passed
+Offline shell passed (automatic registration on localhost)
+tests/expansion.py
+{'life': [4, 5, 5], 'remaining': 10, 'stages': 200, 'gimmicks': 'OK', 'enemies': 'OK'}
+Replay, endless, 4 cosmetic controls and independent progress OK
+tests/bosses.py
+{'stage': 125, 'attempt': 1, 'seconds': 4.975, 'hp': 4, 'clear': 'MISSION CLEAR'}
+{'stage': 150, 'attempt': 6, 'seconds': 8.65, 'hp': 5, 'clear': 'MISSION CLEAR'}
+{'stage': 175, 'attempt': 1, 'seconds': 3.575, 'hp': 6, 'clear': 'MISSION CLEAR'}
+{'stage': 200, 'attempt': 1, 'seconds': 9.575, 'hp': 7, 'clear': 'ALL MISSIONS CLEAR'}
+tests/coop240.py
+Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK
+tests/rollback.py
+230 cache and offline boot OK
+240 cache and offline boot OK
+230 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+Both slots, snapshot, migration, rollback, raw restore and new progress OK
+tests/screens240.py
+Seeded 200-stage difficulty simulation OK
+200-stage seeded balance unchanged
