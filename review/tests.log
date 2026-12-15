@@ -1,0 +1,5 @@
+100 unique arenas, connected 50px cells: 11863
+{'routes': 248, 'maxVisible': 0}
+{'soft': 84, 'hole': 130, 'wood': 1423, 'joins': 1216}
+Rewards, reload, 5 shells, mine, state round trip and emulated touch passed
+Offline shell passed (manual registration on localhost)
