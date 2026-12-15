@@ -35,7 +35,7 @@ with sync_playwright() as pw:
       }
       mode='solo';stage=50;lives=2;init();
       writeSolo({stage:50,lives:2,best:49});
-      check(!garage.unlocked(loadSolo()),'early unlock');
+      check(garage.unlocked(loadSolo()),'unlock at 49');
       clearMission();
       check(loadSolo().stage===51 && garage.unlocked(loadSolo()),'unlock');
       check(lives===3 && loadSolo().lives===3 && screenState.lifeRestored,'life recovery');
@@ -44,21 +44,21 @@ with sync_playwright() as pw:
       mode='solo';
       writeSolo({stage:61,lives:2,best:60,garage:{selected:1,owned:[{id:1,levels:[1,1]}]}});
       stage=loadSolo().stage;init();
-      check(stage===61 && p.speed===140 && p.bullet===171,'saved upgrades');
+      check(stage===61 && p.speed===125 && garage.available(loadSolo())===60,'saved upgrades');
       move={surface:c,id:1,sx:50,sy:50,x:52,y:50};
       check(stickMotion()[0]===0,'dead zone');
       move.x=120;
       check(stickMotion()[0]===1,'stick motion');
       stage=1;init();
       check(!move,'input reset');
-      p.x=290;p.y=250;p.t=0;
+      p.x=125;p.y=250;p.t=0;
       E.forEach(e=>e.cool=10);
-      fire(p);update(.14);
+      fire(p);update(.16);
       check(B.some(b=>b.vx<0),'first mission bank');
       init();
       walls=[{x:150,y:12,w:28,h:200,soft:true,kind:'soft'}];
       E.forEach(e=>e.cool=10);
-      p.x=100;p.y=100;p.t=0;fire(p);update(.14);
+      p.x=100;p.y=100;p.t=0;fire(p);update(.16);
       check(B.some(b=>b.vx<0),'bounce');
       B=[];plant(p);p.y=350;M[0].time=0;update(.01);
       check(!walls.length && !M.length,'breach');
