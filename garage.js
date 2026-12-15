@@ -38,10 +38,18 @@ const garage = (() => {
     return best - g.levels.reduce((sum,v,i)=>sum+spent(parts[i][1],v),0)
       - g.shells.reduce((sum,i)=>sum+shells[i][2],0);
   }
+  function upgradeOffer(progress,i) {
+    const level=progress.garage.levels[i];
+    const [,base,max]=parts[i];
+    const price=base*(level+1);
+    const full=level>=max;
+    const shortage=Math.max(0,price-available(progress));
+    return {price,full,shortage,disabled:full||shortage>0||!unlocked(progress)};
+  }
   function change(progress,action,i) {
     if (!unlocked(progress) || !Number.isInteger(i)) return false;
     const g = progress.garage;
-    if (action==='part' && parts[i] && g.levels[i]<parts[i][2] && available(progress)>=parts[i][1]*(g.levels[i]+1)) {
+    if (action==='part' && parts[i] && !upgradeOffer(progress,i).disabled) {
       g.levels[i]++;
       return true;
     }
@@ -71,9 +79,11 @@ const garage = (() => {
       section.append(label+' ',b);
       list.append(section);
     }
-    parts.forEach(([label,cost,max],i)=>{
-      const level=g.levels[i], full=level===max;
-      row(label,full?'MAX':'強化 '+cost*(level+1)+' PT',full||coins<cost,'part',i);
+    parts.forEach(([label,,max],i)=>{
+      const level=g.levels[i];
+      const {price,full,shortage,disabled}=upgradeOffer(progress,i);
+      const button=full?'MAX':shortage?price+' PT（あと'+shortage+' PT）':'強化 '+price+' PT';
+      row(label,button,disabled,'part',i);
       const section=list.lastElementChild, meter=document.createElement('div');
       meter.className='meter';
       meter.setAttribute('role','meter');

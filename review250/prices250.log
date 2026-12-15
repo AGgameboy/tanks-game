@@ -1,0 +1,8 @@
+76 price boundaries including MAX passed
+iPhone 13 landscape emulation: 2.5.0 title, preparation, 4 / 16 PT rejection and persisted balance passed
+152 twin shot, time, separation, survivors: ['TANKS 2.4.1', [[7.400000000000038, 4.584474871330471]], 0] ['TANKS 2.5.0', [[7.400000000000038, 14.548371616353345]], 2]
+640 configurations: shot speed, reload, actual fire ticks, simultaneous shots, bounces match 2.4.1
+28 attacks and rear damage, armor, weak points and special counters OK
+600 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
+{'life': [4, 5, 5], 'remaining': 156, 'stages': 300, 'gimmicks': 'OK', 'enemies': 'OK'}
+Replay, endless, 4 cosmetic controls and independent progress OK
