@@ -6,16 +6,18 @@ with sync_playwright() as pw:
     page=browser.new_page(service_workers='block')
     page.route('https://**/*',lambda r:r.abort())
     page.goto('http://127.0.0.1:8123/')
+    bosses=sys.argv[1:]==['--boss-sample']
     print("stage,attempt,seconds,shell")
-    for n in (map(int,sys.argv[1:]) if len(sys.argv)>1 else range(1,301)):
-        outcome=page.evaluate("""n=>{
+    stages=[225,250,275,300]*10 if bosses else list(map(int,sys.argv[1:])) or range(1,301)
+    for index,n in enumerate(stages):
+        outcome=page.evaluate("""([n,sample])=>{
           for(let attempt=1;attempt<=20;attempt++){
             const data=normalizeSolo({stage:n,best:n-1,lives:3});
             const shell=[1,4,1,4,0][(attempt-1)%5];
-            garage.change(data,'shell',shell);
-            for(const i of [3,3,3,2,1,1,0,0,2,1,1,1,0,1,0,1,2,0,0,0])garage.change(data,'part',i);
+            if(sample<0 || sample>=5)garage.change(data,'shell',shell);
+            for(const i of [3,3,3,2,1,1,0,0,2,1,1,1,0,1,0,1,2,0,0,0])if(sample<0 || sample>=5)garage.change(data,'part',i);
             writeSolo(data);
-            let seed=n+attempt;
+            let seed=n+attempt+Math.max(0,sample)*997;
             Math.random=()=> (seed=seed*16807%2147483647)/2147483647;
             stage=n;lives=3;keys={};begin();$('deploy').click();
             for(let frame=0;frame<1100&&running;frame++){
@@ -38,6 +40,6 @@ with sync_playwright() as pw:
             }
           }
           return ['uncleared','','']
-        }""",n)
+        }""",[n,index//4 if bosses else -1])
         print(n,*outcome,sep=',',flush=True)
     browser.close()

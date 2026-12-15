@@ -34,8 +34,11 @@ const garage = (() => {
     if (state.shells.includes(raw.active)) state.active = raw.active;
     return state;
   }
+  function refund(g) {
+    return g.levels.reduce((sum,v,i)=>sum+spent(parts[i][1],v),0);
+  }
   function available({best,garage:g}) {
-    return best - g.levels.reduce((sum,v,i)=>sum+spent(parts[i][1],v),0)
+    return best - refund(g)
       - g.shells.reduce((sum,i)=>sum+shells[i][2],0);
   }
   function upgradeOffer(progress,i) {
@@ -104,5 +107,5 @@ const garage = (() => {
         g.active===i||(!owned&&coins<cost),'shell',i);
     });
   }
-  return {parts,shells,normalize,available,unlocked,change,stats,render,loadout:progress=>progress.garage};
+  return {parts,shells,normalize,refund,available,unlocked,change,stats,render,loadout:progress=>progress.garage};
 })();

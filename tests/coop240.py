@@ -36,6 +36,21 @@ with sync_playwright() as pw:
     guest.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)
     host.evaluate("kill(E[0]);terrainTime=3.5")
     guest.wait_for_function("E[0].hp===6&&walls.some(w=>w.open)",timeout=2000)
+    for stage in [225,250,275,300]:
+        host.evaluate("n=>{stage=n;lives=4;begin()}",stage)
+        guest.wait_for_function(f'preparing&&stage==={stage}')
+        guest.click('#deploy')
+        guest.wait_for_function('lockedIn')
+        assert guest.evaluate('!canRespec()')
+        host.click('#deploy')
+        guest.wait_for_function(f'running&&stage==={stage}&&E[0].hp==={stage//25-5}')
+        host.evaluate("""()=>{
+          const boss=E[0];
+          kill(boss);
+          boss.sight=.75;boss.volley=3;boss.cool=1;sendState()
+        }""")
+        guest.wait_for_function(f'E[0].hp==={stage//25-6}&&E[0].volley===3&&E[0].sight===.75&&lives===4')
+        print(stage,'host/guest HP, warning angle, volley, lives and ready lock OK')
     assert not errors,errors
     print('Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK')
     browser.close()

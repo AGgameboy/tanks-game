@@ -151,6 +151,12 @@ select { font-size: 16px !important; }
 .audio-settings input { width: 100%; min-width: 0; accent-color: #d4b37a; }
 #garage-dialog { width: min(94vw, 600px); max-height: 88dvh; overflow: auto; }
 #garage-dialog h2, #garage-dialog h3, #garage-dialog p { margin: .3rem 0; }
+#refund {margin:auto;width:min(92vw,440px);padding:18px;color:#fff4db;background:#30291f;border:1px solid #cead74;border-radius:14px}
+#refund::backdrop {background:#120c08ce}
+#refund h2 {font-size:18px}
+#refund #refund-value {color:#ffd485;font-weight:bold;margin:14px 0}
+#refund button,#respec {min-height:44px;font-size:15px;padding:7px 12px}
+#refund #keep {background:#594c3c;color:white}
 #garage-list { display: grid; gap: .5rem; margin: .7rem 0; }
 #garage-list section { padding: .65rem; border: 1px solid #70654e; border-radius: .4rem; }
 #garage-list button { margin: .15rem .2rem .15rem 0; }
@@ -340,11 +346,19 @@ dialog,#overlay {overscroll-behavior:contain}
 <dialog id="garage-dialog"  aria-labelledby="garage-title">
   <h2 tabindex="-1" autofocus id="garage-title">自機強化</h2>
   <p id="garage-balance" role="status"></p>
-  <p>ソロ1面から初クリアごとに1 PT。24面クリアで解放。購入は永続・払い戻し不可。</p>
+  <p>ソロ1面から初クリアごとに1 PT。24面クリアで解放。弾種は払い戻し対象外。</p>
+  <button id="respec">能力PTを振り直す</button>
+  <dialog id="refund" aria-labelledby="refund-title">
+    <h2 id="refund-title">能力強化をすべて解除しますか？</h2>
+    <p id="refund-value"></p>
+    <p>購入済みの弾種と装備は維持されます。</p>
+    <button autofocus id="keep">キャンセル</button>
+    <button id="confirm-refund">解除して返還</button>
+  </dialog>
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0"></script><script src="garage.js?v=2.5.0"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0-boss1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -425,7 +439,35 @@ function saveSolo(nextStage, nextLives, completed = 0) {
 function refreshGarageButton() {
   $('garage-open').hidden = !rewardsEnabled() || running || !garage.unlocked(loadSolo());
 }
+function canRespec(){
+  return !saveWarning && !running && !lockedIn && (mode==='solo'||preparing);
+}
+$('respec').onclick=()=>{
+  const profile=loadSolo(), amount=garage.refund(profile.garage);
+  if(!canRespec()||!$('garage-dialog').open||!amount)return;
+  const slot=player, before=JSON.stringify(profile);
+  const balance=garage.available(profile);
+  $('refund-value').textContent=amount+' PT 返還 ｜ 残高 '+balance+' → '+(balance+amount)+' PT';
+  $('keep').onclick=()=>$('refund').close();
+  $('confirm-refund').onclick=()=>{
+    if(!$('refund').open)return;
+    $('refund').close();
+    if(!canRespec()||!$('garage-dialog').open||slot!==player)return;
+    const next=loadSolo();
+    if(JSON.stringify(next)!==before)return renderGarage();
+    // No credit counter: zero levels release their exact cost in one save.
+    next.garage.levels.fill(0);
+    if(writeSolo(next)){
+      points=garage.available(next);hud();
+      if(preparing)renderPreparation();
+      else if(!screenState)renderSoloTitle();
+    }else $('garage-balance').textContent='保存できませんでした。振り直しは未反映です。';
+    if(!saveWarning)renderGarage();
+  };
+  $('refund').showModal();
+};
 function renderGarage() {
+  $('respec').disabled=!canRespec()||!garage.refund(loadSolo().garage);
   garage.render($('garage-list'), $('garage-balance'), loadSolo(), (action, id) => {
     const progress = loadSolo();
     if ((mode === 'solo'||preparing) && !lockedIn && !running && garage.change(progress, action, id) && writeSolo(progress)) {
@@ -540,7 +582,7 @@ if(!t.alive)return;
 if(t.k>=14 && defend(t,source))return;
 if(t.k===25&&!t.mini)divide(t);
 
-if(t.hp>1){t.hp--;if(t.boss&&t.hp===Math.floor(t.armor/2)){t.cool=.12;t.speed+=20;t.pattern=0;burst(t.x,t.y,'#ff7924',18)}t.flash=.18;burst(t.x,t.y,'#feedbc',10);return}
+if(t.hp>1){t.hp--;if(t.boss&&t.hp===Math.floor(t.armor/2)){t.cool=.12;t.speed+=20;t.pattern=0;if(t.volley)t.volley=0;burst(t.x,t.y,'#ff7924',18)}t.flash=.18;burst(t.x,t.y,'#feedbc',10);return}
 t.alive=false;if(t===localTank())resetControls();playTankSound('blast');burst(t.x,t.y,'#ec9b39',35);if((t===p||t===p2)&&!p.alive&&(!p2||!p2.alive)){lives--;saveSolo(lives ? stage : 1, lives || CFG.initialLives);hud();show(lives?'TANK LOST':'GAME OVER','残機 '+lives,'RETRY',()=>{if(!lives){if(playMode!=='replay')stage=1;wave=1;lives=CFG.initialLives}begin()})}}
 // Test the whole segment against expanded panels, including the end caps.
 function clearRoute(a,b,r=17,shot=false) {
@@ -586,7 +628,7 @@ function pursuit(e,target){
 }
 function globalPlayer(){return p}function update(dt){clock+=dt;if(stage>100)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>b.owner!==e&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
 if(e.speed && !threat && (!clearRoute(e,p,16) || blocked(e.x+Math.cos(angle)*18,e.y+Math.sin(angle)*18,16)))angle=pursuit(e,p);
-if(e.k===10&&e.lock){
+if(e.volley||(e.k===10&&e.lock)){
   e.t=e.sight;
   if(e.cool<=0)specialFire(e,p);
   continue;

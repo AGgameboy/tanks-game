@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     page=b.new_page(service_workers='block')
     page.route('https://**/*',lambda route:route.abort())
     page.goto('http://127.0.0.1:8123/')
-    for number in [125,150,175,200]:
+    for number in [125,150,175,200,225,250,275,300]:
         print(page.evaluate("""n=>{
           const profile=loadSolo();profile.best=n-1;
           for(const i of [1,2,3,0,1,2,3,0,1,3,1])garage.change(profile,'part',i);

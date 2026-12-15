@@ -248,7 +248,7 @@ stage,survived,peak_shells,survived_armor,peak_shells_armor
 247,1,1,1,1
 248,0,1,1,1
 249,0,2,0,2
-250,0,3,0,3
+250,1,1,1,1
 251,0,1,0,1
 252,1,0,1,0
 253,0,0,0,2
@@ -273,7 +273,7 @@ stage,survived,peak_shells,survived_armor,peak_shells_armor
 272,0,1,0,2
 273,0,4,1,4
 274,0,1,0,2
-275,0,1,1,1
+275,1,2,1,2
 276,0,1,1,1
 277,1,0,1,0
 278,0,3,1,3

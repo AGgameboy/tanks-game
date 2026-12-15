@@ -37,13 +37,45 @@ function prepareEnemy(e) {
   if(e.k===12||e.k===27)e.hp=2;
   if(e.k===13){
     e.boss=(stage-100)/25;
-    e.hp=3+e.boss;
+    e.hp=e.boss<=4 ? 3+e.boss : lateBosses[e.boss-5].hp;
     e.pattern=0;
   }
   e.armor=e.hp;
 }
 
+// 225–300 share the commander's codex entry. Freeze aim and position
+// throughout the warning so the visible lanes remain safe to dodge.
+const lateBosses=[
+  {hp:4,warning:1.25,open:[1,2],half:[2,3]},
+  {hp:5,warning:1.15,open:[2,1],half:[3,2,3]},
+  {hp:6,warning:1.05,open:[2,3],half:[4,2,3]},
+  {hp:7,warning:1,open:[3,2,3],half:[4,3,2,4]}
+];
+const lanes=[[],[0],[-.24,.24],[-.38,0,.38],[-.57,-.19,.19,.57]];
+function commanderFire(e,target){
+  const spec=lateBosses[e.boss-5];
+  const damaged=e.hp<=Math.floor(e.armor/2);
+  if(!e.volley){
+    if(!clearRoute(e,target,3,true)||dist(e,target)<90){e.cool=.25;return}
+    const sequence=damaged?spec.half:spec.open;
+    e.volley=sequence[e.pattern++ % sequence.length];
+    e.sight=Math.atan2(target.y-e.y,target.x-e.x);
+    e.t=e.sight;
+    e.cool=spec.warning;
+    return;
+  }
+  e.bounce=0;
+  for(const offset of lanes[e.volley]){
+    e.t=e.sight+offset;
+    fire(e);
+  }
+  e.t=e.sight;
+  e.volley=0;
+  e.cool=damaged?1.1:1.75;
+}
+
 function specialFire(e,target) {
+  if(e.boss>=5)return commanderFire(e,target);
   if(e.k>=14)return enemyAction(e,target);
   const clear=clearRoute(e,target,3,true);
   if(e.k===11 && dist(e,target)<260 && M.length<8){
@@ -100,6 +132,15 @@ function tankDetails(t,g){
     for(let i=0;i<t.hp;i++)g.fillRect(-17+i*34/t.armor,-24,34/t.armor-1,3);
   }
   if(t.k>=14||t.jammedUntil>clock)abilityArt(t,g);
+  if(t.volley){
+    for(const offset of lanes[t.volley]){
+      g.save();g.rotate(t.sight+offset);
+      g.strokeStyle=t.cool<.35?'#fff3ae':'#a32015';
+      g.lineWidth=3;g.setLineDash([10,6]);
+      g.beginPath();g.moveTo(26,0);g.lineTo(960,0);g.stroke();
+      g.restore();
+    }
+  }
   g.rotate(t.t);
   g.fillStyle='#29292d';
   if(t.k===9)for(const y of [-8,4])g.fillRect(5,y,22,4);

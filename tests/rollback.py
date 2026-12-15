@@ -49,7 +49,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         global root
         root=directory
         run("""async()=>{const r=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await r.update()}""")
-        run("""async v=>{for(let n=0;n<100;n++){if((await caches.keys()).join()==='tanks-game-shell-'+v && navigator.serviceWorker.controller)return;await new Promise(r=>setTimeout(r,50))}throw Error(await caches.keys())}""","250-ui2" if version=="250" else version)
+        run("""async v=>{for(let n=0;n<100;n++){if((await caches.keys()).join()==='tanks-game-shell-'+v && navigator.serviceWorker.controller)return;await new Promise(r=>setTimeout(r,50))}throw Error(await caches.keys())}""","250-boss1" if version=="250" else version)
         page.reload()
         page.context.set_offline(True)
         page.reload()
