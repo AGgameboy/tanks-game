@@ -94,10 +94,11 @@ with sync_playwright() as pw:
     }"""))
     page.reload()
     page.tap('#extras')
-    assert page.locator('#replay-stage option').count()==300
-    page.select_option('#replay-stage','175')
+    page.tap('#replay-stage')
+    assert page.locator('#stage-list button').count()==300
+    page.tap('#stage-list button[value="175"]')
     for i in range(4):
-        page.locator('#styles select').nth(i).select_option('1')
+        page.locator('#styles button[value="1"]').nth(i).tap()
     assert run("loadSolo().style.join('')==='1111' && p.speed===146")
     page.tap('#replay');page.tap('#deploy')
     assert run("stage===175&&playMode==='replay'&&running")

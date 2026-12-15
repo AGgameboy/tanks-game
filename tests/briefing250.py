@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     page.tap('#guide')
     assert page.locator('#entries canvas').count()==1
     page.tap('#codex button')
-    page.select_option('#player','1')
+    page.tap('#player button[value="1"]')
     assert run('!loadSolo().seen.length')
     run("writeSolo(normalizeSolo({stage:25,best:24,lives:4}));renderSoloTitle()")
     page.tap('#start')

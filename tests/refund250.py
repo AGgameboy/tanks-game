@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8123/')
     run=page.evaluate
     for slot in ['0','1']:
-        page.select_option('#player',slot)
+        page.tap(f'#player button[value="{slot}"]')
         run("""()=>{
           const s=normalizeSolo({best:300,stage:225,lives:4,style:[1,1,1,1],seen:[13,21]});
           for(const i of [0,1,0,2,3,4,5,6])garage.change(s,'part',i);

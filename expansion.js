@@ -263,36 +263,132 @@ function paint(t,style){
   if(style[0])t.color='#238867';
 }
 
+function markChoice(group,value){
+  for(const b of group.querySelectorAll('button'))
+    b.setAttribute('aria-pressed',String(b.value===String(value)));
+}
+
+// Require a fresh press and release on the same control. Trusted zero-detail
+// clicks also admit keyboard activation and assistive technology.
+function guardChoices(){
+  const targets='#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
+  let press=null;
+  const cancel=()=>{press=null};
+  document.addEventListener('pointerdown',e=>{
+    const button=e.target.closest(targets);
+    press=button&&e.isPrimary&&e.button===0&&!turning
+      ?{button,id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}:null;
+  },true);
+  function track(e){
+    if(!press)return;
+    if(e.pointerId!==press.id||Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)return cancel();
+    if(e.type==='pointerup'){
+      if(performance.now()-press.time>600 ||
+          !press.button.contains(document.elementFromPoint(e.clientX,e.clientY)))return cancel();
+      press.released=true;
+    }
+  }
+  document.addEventListener('pointermove',track,true);
+  document.addEventListener('pointerup',track,true);
+  for(const type of ['pointercancel','scroll','resize','orientationchange','blur','pagehide'])
+    window.addEventListener(type,cancel,type!=='blur');
+  screen.orientation?.addEventListener?.('change',cancel);
+  window.visualViewport?.addEventListener('resize',cancel);
+  document.addEventListener('click',e=>{
+    const button=e.target.closest(targets);
+    if(!button)return;
+    const ok=e.isTrusted && (!e.detail || (press?.released && button===press.button));
+    cancel();
+    if(!ok){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
+}
+
 function installExtras(){
-  const panel=$('modes'), stages=$('replay-stage');
+  guardChoices();
+  const panel=$('modes'), picker=$('stage-panel'), list=$('stage-list');
+  let selected=0;
+  function updateStage(best){
+    $('replay-stage').disabled=!best;
+    $('replay-stage').textContent='ステージ選択'+(selected?'　STAGE '+selected:best?'':'（未クリア）');
+    $('replay').disabled=!selected;
+  }
   $('extras').onclick=()=>{
     const data=loadSolo();
-    stages.replaceChildren();
-    for(let i=1;i<=data.best;i++)stages.add(new Option('STAGE '+i,i));
-    stages.disabled=$('replay').disabled=!data.best;
-    if(!data.best)stages.add(new Option('未クリア',''));
+    selected=0;
+    updateStage(data.best);
     const form=$('styles');
     form.replaceChildren();
     awards.forEach(([part,base,alt,goal],i)=>{
-      const label=document.createElement('label'),select=document.createElement('select');
-      select.add(new Option(base,0));select.add(new Option(alt,1));
-      select.value=data.style[i];select.disabled=data.best<goal;
-      label.append(part,select,select.disabled?goal+'面で解放':'解放済み');
-      form.append(label);
-      select.onchange=()=>{
-        const next=loadSolo();
-        next.style[i]=Number(select.value);
-        if(writeSolo(next))renderSoloTitle();
-      };
+      const section=document.createElement('section'), title=document.createElement('strong');
+      const note=document.createElement('small'), group=document.createElement('div');
+      const locked=data.best<goal;
+      title.append(part,note);
+      note.textContent=locked?goal+'面で解放':'解放済み';
+      group.className='choices';
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label',part);
+      [base,alt].forEach((name,value)=>{
+        const b=document.createElement('button');
+        b.value=value;b.textContent=name;b.disabled=locked;
+        b.onclick=()=>{
+          const next=loadSolo();
+          if(next.best<goal||next.style[i]===value)return;
+          next.style[i]=value;
+          if(writeSolo(next)){markChoice(group,value);renderSoloTitle()}
+        };
+        group.append(b);
+      });
+      markChoice(group,data.style[i]);
+      section.append(title,group);form.append(section);
     });
     panel.showModal();
+    panel.scrollTop=0;
+    $('mode-title').focus({preventScroll:true});
+  };
+  $('replay-stage').onclick=()=>{
+    const best=loadSolo().best;
+    if(!panel.open||!best||picker.open)return;
+    const buttons=document.createDocumentFragment();
+    for(let i=1;i<=best;i++){
+      const b=document.createElement('button');
+      b.value=i;b.textContent=i;
+      b.setAttribute('aria-label','STAGE '+i);
+      buttons.append(b);
+    }
+    list.replaceChildren(buttons);
+    markChoice(list,selected);
+    picker.showModal();
+    $('stage-title').focus({preventScroll:true});
+    list.scrollTop=0;
+    if(selected)list.children[selected-1].scrollIntoView({block:'nearest'});
+  };
+  // Jump through long lists without tabbing through all 300 stages.
+  list.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const current=Number(e.target.value)-1;
+    if(!Number.isInteger(current))return;
+    const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const last=list.children.length-1;
+    const next={Home:0,End:last,ArrowLeft:current-1,ArrowRight:current+1,
+      ArrowUp:current-cols,ArrowDown:current+cols}[e.key];
+    if(!Number.isInteger(next))return;
+    e.preventDefault();
+    list.children[Math.min(last,Math.max(0,next))].focus();
+  };
+  list.onclick=e=>{
+    const n=Number(e.target.closest('button')?.value);
+    const best=loadSolo().best;
+    if(!picker.open||!Number.isInteger(n)||n<1||n>best)return;
+    selected=n;
+    updateStage(best);
+    picker.close();
+    $('replay-stage').focus({preventScroll:true});
   };
   function launch(kind,n){
     panel.close();playMode=kind;wave=1;stage=n;lives=CFG.initialLives;begin();
   }
   $('replay').onclick=()=>{
-    const n=Number(stages.value);
-    if(n>=1&&n<=loadSolo().best)launch('replay',n);
+    if(selected>=1&&selected<=loadSolo().best)launch('replay',selected);
   };
   $('endless').onclick=()=>launch('endless',1);
 }

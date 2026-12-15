@@ -58,13 +58,6 @@ canvas { width: 100%; height: auto; display: block; touch-action: none; border-r
 #life-recovery:empty { display: none; }
 #overlay h1, #overlay p { margin: 0; overflow-wrap: anywhere; }
 #overlay h1 { font-size: clamp(20px, 6vw, 40px); }
-#player-picker select {
-  font: inherit;
-  color: #292720;
-  background: #eee4d1;
-  border-radius: 4px;
-  padding: 4px;
-}
 #online { display: flex; justify-content: center; gap: 6px; }
 button {
   min-height: 44px;
@@ -89,7 +82,7 @@ footer span:last-child { white-space: nowrap; }
 #pause-button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
 header { height: 26px; }
 body { touch-action: manipulation; }
-select { font-size: 16px !important; }
+
 #game-menu, #garage-dialog {
   max-width: calc(100vw - 24px);
   width: 320px;
@@ -169,11 +162,39 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
 #reward {position:absolute;right:70px;color:#9be6a1;background:#292720;padding:2px}
 #pause-button {order:-1}
 #life {order:-2}
-#modes {color:#fff3d7;background:#31291f;border:1px solid #bba579;border-radius:14px;padding:20px;max-height:90dvh;max-width:94vw}
-#modes::backdrop {background:#16120ed9}
-#modes label {display:grid;grid-template-columns:4em 1fr 8em;align-items:center;gap:10px;margin:8px 0;color:#f0d295}
-#modes select {padding:8px;border-radius:5px}
-#modes button {padding:6px 12px;margin:3px}
+#modes,#stage-panel {color:#fff3d7;background:#31291f;border:1px solid #bba579;border-radius:14px;
+  width:min(620px,calc(100vw - var(--left) - var(--right) - 8px));
+  max-height:calc(var(--view,100dvh) - var(--top) - var(--bottom) - 8px);
+  padding:12px 16px;overflow:auto;touch-action:pan-y pinch-zoom}
+#modes::backdrop,#stage-panel::backdrop {background:#16120ed9}
+.picker-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.picker-head h2 {margin:0;color:#ffe0aa;font-size:20px}
+.picker-head h2:focus {outline:none}
+#modes p,#modes h3 {margin:6px 0}
+#modes p,#styles small,#stage-panel p {color:#dfc9a4;font-size:13px}
+.choices,.challenges {display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.challenges {justify-content:flex-start}
+.choices button,#modes button,#stage-panel button {padding:5px 12px;min-height:44px;border-radius:8px}
+.choices button,#stage-list button,#replay-stage {background:#44392c;color:#ffefd4;border:1px solid #947c59}
+.choices button[aria-pressed=true],#stage-list button[aria-pressed=true] {background:#6b5635;color:#fff6d5;box-shadow:inset 0 0 0 2px #ffda95}
+.choices button[aria-pressed=true]::before {content:'✓ '}
+#modes button:disabled {opacity:.62}
+#replay {background:#ffd185}
+#styles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#styles section {background:#261f18;border-radius:9px;padding:7px 10px}
+#styles strong {display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+#styles button {flex:1}
+#stage-panel[open] {display:flex;flex-direction:column}
+#stage-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;overflow:auto;overscroll-behavior:contain;padding:4px}
+#stage-panel p {margin:6px 0}
+#stage-list button {touch-action:pan-y pinch-zoom}
+@media(max-width:520px){#styles {grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:410px) {
+  #modes {padding:6px 12px}
+  #styles {gap:5px}
+  #styles section {padding:4px 8px}
+  #modes h3,#modes p {margin:3px 0}
+}
 #garage-list section {display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;background:#28231c}
 #garage-list button {grid-column:2;grid-row:1/3;padding:5px 12px}
 .meter {display:flex;gap:3px;height:9px}
@@ -316,7 +337,7 @@ dialog[open] {overscroll-behavior:none}
 </head>
 <body>
 <div id="turn-note" role="status" hidden>横向きに戻してください。協力戦は進行中です。</div>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><label id="player-picker">セーブ <select id="player"><option value="0">プレイヤー1</option><option value="1">プレイヤー2</option></select></label><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.5.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.5.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -324,9 +345,10 @@ dialog[open] {overscroll-behavior:none}
   <label for="music-volume">BGM</label><input id="music-volume" type="range" min="0" max="100" step="5">
   <label for="effects-volume">SE</label><input id="effects-volume" type="range" min="0" max="100" step="5">
 </fieldset>
-  <label>スティック感度 <select id="stick-sensitivity">
-    <option value="54">低め</option><option value="42" selected>標準</option><option value="31">高め</option>
-  </select></label>
+  <div>スティック感度</div>
+  <div class="choices" id="stick-sensitivity" role="group" aria-label="スティック感度">
+    <button value="54">低め</button><button value="42">標準</button><button value="31">高め</button>
+  </div>
   <button id="resume" autofocus>ゲームに戻る</button>
   <button id="return-to-title" onclick="location.reload()">タイトルに戻る</button>
 </dialog>
@@ -348,13 +370,25 @@ dialog[open] {overscroll-behavior:none}
     <form method="dialog"><button>閉じる</button></form></div>
   <div class="cards" id="entries"></div>
 </dialog>
-<dialog id="modes">
-  <h2>チャレンジ</h2>
+<dialog id="modes" aria-labelledby="mode-title">
+  <div class="picker-head">
+    <h2 id="mode-title" tabindex="-1" autofocus>モード・外観</h2>
+    <form method="dialog"><button>閉じる</button></form>
+  </div>
   <p>本編の進行に影響せず、PTは獲得しません。</p>
-  <select id="replay-stage" aria-label="クリア済み面"></select>
-  <button id="replay">再挑戦</button><button id="endless">エンドレス</button>
-  <h2>外観実績</h2><div id="styles"></div>
-  <form method="dialog"><button>閉じる</button></form>
+  <div class="challenges">
+    <button id="replay-stage" aria-haspopup="dialog" aria-controls="stage-panel">ステージ選択</button>
+    <button id="replay" disabled>再挑戦</button><button id="endless">エンドレス</button>
+  </div>
+  <h3>外観実績</h3><div id="styles"></div>
+</dialog>
+<dialog id="stage-panel" aria-labelledby="stage-title">
+  <div class="picker-head">
+    <h2 id="stage-title" tabindex="-1" autofocus>ステージ選択</h2>
+    <form method="dialog"><button>キャンセル</button></form>
+  </div>
+  <p>クリア済みの面を選び、モード画面の「再挑戦」で開始します。</p>
+  <div id="stage-list" role="group" aria-label="クリア済みステージ"></div>
 </dialog>
 <dialog id="garage-dialog"  aria-labelledby="garage-title">
   <h2 tabindex="-1" autofocus id="garage-title">自機強化</h2>
@@ -371,7 +405,7 @@ dialog[open] {overscroll-behavior:none}
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0-boss1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0-pick1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -504,14 +538,16 @@ function renderSoloTitle() {
   lives = progress.lives;
   init();
   refreshGarageButton();
-  $('player').value = String(player);
+  markChoice($('player'),player);
   $('start').textContent = stage > 1 || lives < CFG.initialLives ? 'ソロを再開' : 'ソロを開始';
   $('subtitle').textContent = 'ミッション ' + stage + ' / 残機 ' + lives +
     ' / '+points+' PT'+(progress.best<24?'（24面クリアで強化）':'')+
     (progress.best ? ' / 最高クリア ' + progress.best : '');
 }
-document.getElementById('player').onchange = event => {
-  player = event.target.value === '1' ? 1 : 0;
+$('player').onclick = event => {
+  const button=event.target.closest('button');
+  if(!button||running||preparing)return;
+  player=Number(button.value);
   try { localStorage.setItem('tanksPlayer', String(player)); } catch {}
   renderSoloTitle();
 };
@@ -833,18 +869,24 @@ const stickContext = stickPad.getContext('2d');
 const separateStick = matchMedia('(orientation: landscape) and (max-height: 540px)');
 separateStick.addEventListener('change', resetControls);
 const sensitivity = $('stick-sensitivity');
+let stickRange=42;
 try {
-  const stored = localStorage.getItem('tanksStickSensitivity');
-  if (['54','42','31'].includes(stored)) sensitivity.value = stored;
+  const stored=localStorage.getItem('tanksStickSensitivity');
+  if(['54','42','31'].includes(stored))stickRange=Number(stored);
 } catch {}
-sensitivity.onchange = () => {
-  try { localStorage.setItem('tanksStickSensitivity', sensitivity.value); } catch {}
+markChoice(sensitivity,stickRange);
+sensitivity.onclick=e=>{
+  const button=e.target.closest('button');
+  if(!button||!gameMenu.open)return;
+  stickRange=Number(button.value);
+  markChoice(sensitivity,stickRange);
+  try { localStorage.setItem('tanksStickSensitivity',String(stickRange)); } catch {}
 };
 function stickMotion() {
   if (!move) return [0, 0];
   const dx = move.x - move.sx, dy = move.y - move.sy;
   const distance = Math.hypot(dx, dy);
-  const magnitude = clamp((distance - 5) / (Number(sensitivity.value) - 5), 0, 1);
+  const magnitude = clamp((distance - 5) / (stickRange - 5), 0, 1);
   return distance ? [dx / distance * magnitude, dy / distance * magnitude] : [0, 0];
 }
 function drawStick() {
