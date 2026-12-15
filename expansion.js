@@ -34,7 +34,7 @@ function chainBlast(center,radius) {
 }
 
 function prepareEnemy(e) {
-  if(e.k===12)e.hp=2;
+  if(e.k===12||e.k===27)e.hp=2;
   if(e.k===13){
     e.boss=(stage-100)/25;
     e.hp=3+e.boss;
@@ -44,11 +44,12 @@ function prepareEnemy(e) {
 }
 
 function specialFire(e,target) {
+  if(e.k>=14)return enemyAction(e,target);
   const clear=clearRoute(e,target,3,true);
   if(e.k===11 && dist(e,target)<260 && M.length<8){
     M.push({x:e.x,y:e.y,time:2.8,owner:e});
   }
-  if(!clear){e.cool=.35;return}
+  if(!clear && e.k!==10){e.cool=.35;return}
   if(e.k===10 && !e.lock){
     e.lock=true;e.cool=.85;e.sight=e.t;
     return;
@@ -57,6 +58,7 @@ function specialFire(e,target) {
   const damaged=e.boss && e.hp<=Math.floor(e.armor/2);
   const angle=e.t;
   let spread=[0];
+  if(e.k===12)spread=[-.26,.26];
   if(e.k===9)spread=[-.085,.085];
   if(e.boss){
     const pattern=(e.pattern++ + e.boss)%3;
@@ -66,7 +68,7 @@ function specialFire(e,target) {
     e.bounce=pattern===2?2:1;
     if(damaged && e.boss>=3 && M.length<8)M.push({x:e.x,y:e.y,time:3,owner:e});
   }
-  for(const offset of spread){e.t=angle+offset;fire(e)}
+  for(const offset of spread){e.t=angle+offset;fire(e,e.k===9?Math.sign(offset)*5:0)}
   e.t=angle;
   e.cool=e.boss?(damaged?1.45:2.35):(e.k===10?2.7:2.25)*(stage>=176?.8:1);
 }
@@ -90,13 +92,14 @@ function specialWall(w) {
   g.restore();
 }
 
-function tankDetails(t){
+function tankDetails(t,g){
   g.save();g.translate(t.x,t.y);
   if(t.armor){
     g.fillStyle='#261c17';g.fillRect(-18,-25,36,5);
     g.fillStyle=t.hp<=t.armor/2?'#ff6846':'#ffdc6a';
     for(let i=0;i<t.hp;i++)g.fillRect(-17+i*34/t.armor,-24,34/t.armor-1,3);
   }
+  if(t.k>=14||t.jammedUntil>clock)abilityArt(t,g);
   g.rotate(t.t);
   g.fillStyle='#29292d';
   if(t.k===9)for(const y of [-8,4])g.fillRect(5,y,22,4);
@@ -197,7 +200,7 @@ function drawSmoke(dt){
 }
 
 function smoke(b){
-  if(b.shell>=2 || vapor.length>=240)return;
+  if(b.invisible || b.shell>=2 || vapor.length>=240)return;
   if(b.shell===1 || (b.shell==null && b.fast)){
     const offset=13/Math.hypot(b.vx,b.vy);
     vapor.push({x:b.x-b.vx*offset,y:b.y-b.vy*offset,r:2,life:.48,max:.48,color:'#fff',grow:8});

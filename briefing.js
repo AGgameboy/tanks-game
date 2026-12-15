@@ -1,0 +1,147 @@
+'use strict';
+
+const guideData=[
+  ['木製砲台','固定位置から単発射撃','遮蔽物から側面へ回る'],
+  ['灰色巡回','低速で追跡','角で待ち受ける'],
+  ['高速砲','高速弾を直射','横移動して避ける'],
+  ['反射砲台','外周への跳弾を狙う','内壁を挟む'],
+  ['紫機動','素早く移動し弾を避ける','退路に地雷を置く'],
+  ['黄土工兵','距離を取りつつ地雷を設置','遠くから地雷を撃つ'],
+  ['赤追撃','多重反射と短い射撃間隔','広い場所に誘う'],
+  ['白迷彩','周期的に姿が消える','発射光を追う'],
+  ['黒精鋭','高速移動・反射弾・地雷','狭い通路で迎撃'],
+  ['紫二連装','左右の砲口から同時発射','長い距離で弾間を抜ける'],
+  ['橙狙撃','予告線上の壁・弾・車両を貫通','線に直角に退避'],
+  ['地雷車','近距離で地雷を置く','追わずに射撃'],
+  ['青灰重装甲','耐久2・扇状の散弾','距離を取り二度当てる'],
+  ['司令車','装甲半減で攻撃パターン変化','扇状射撃の隙を狙う'],
+  ['追従','1.25秒だけ緩く追尾','壁の裏へ誘導'],
+  ['三式','前方3方向に分裂','分裂前の親弾を撃つ'],
+  ['クラスター','全周8方向に分裂','親弾を迎撃し距離を保つ'],
+  ['ビーム','予告後に固定照射','木壁の裏へ退避'],
+  ['特殊装甲','敵の攻撃のみ有効','敵弾を誘導。単独時または12秒で解除'],
+  ['不可視弾','発光・音・予告線の後に透明弾','射線を横切らず離脱'],
+  ['棘突撃','正面防御と直線突撃','側背面か地雷で攻撃'],
+  ['高機動散弾','高速移動・扇状射撃','遮蔽から長距離で迎撃'],
+  ['反射装甲','正面の直撃弾を反射','背面や爆風を狙う'],
+  ['迎撃','近くの自機弾を1発迎撃','3秒以内に追撃'],
+  ['迫撃砲','着弾円に遅延爆発','赤い円の外へ移動'],
+  ['分裂','撃破されると小型2機に分裂','分裂後の射撃前に倒す'],
+  ['妨害','近距離の射線内で装填時間が一時1.5倍','距離を取り遮蔽を使う'],
+  ['修復','近い味方を1段階回復・最大2回','先に撃破する']
+];
+let preparing=false,lockedIn=false,guestReady=false,guestGear=null,roundId=0;
+function registerEncounter(){
+  const profile=loadSolo();
+  const next=[...new Set([...profile.seen,...E.map(e=>e.k)])];
+  if(next.length!==profile.seen.length)writeSolo({...profile,seen:next});
+}
+function icon(k){
+  const c=document.createElement('canvas');
+  c.width=76;c.height=76;
+  const ctx=c.getContext('2d');
+  // Reuse the battle renderer without advancing AI or consuming randomness.
+  drawTank({x:36,y:43,k,color:types[k][0],a:0,t:0,alive:true,flash:k===7?.01:0},ctx);
+  return c;
+}
+function card(k,label,known=true){
+  const node=document.createElement('article');
+  if(known)node.append(icon(k));
+  const text=document.createElement('div');
+  const title=document.createElement('strong');
+  title.textContent=known?guideData[k][0]:'未遭遇';
+  const info=document.createElement('small');info.textContent=label;
+  text.append(title,info);node.append(text);
+  return node;
+}
+function showGuide(){
+  const seen=loadSolo().seen;
+  $('registered').textContent='登録 '+seen.length+' / 28';
+  $('entries').replaceChildren(...guideData.map(([,ability,weakness],k)=>{
+    const [,speed,bullet,bounce,max]=types[k];
+    const known=seen.includes(k);
+    const node=card(k,'No.'+String(k+1).padStart(2,'0'),known);
+    if(known){
+      const line=document.createElement('p');
+      line.textContent='基礎速度 '+speed+'　弾速 '+bullet+'　反射 '+bounce+'　同時 '+max;
+      const detail=document.createElement('p');detail.textContent=ability+'。'+weakness;
+      node.lastChild.append(line,detail);
+    }
+    return node;
+  }));
+  $('codex').showModal();
+}
+function renderPreparation(){
+  const profile=loadSolo();
+  $('prep-stage').textContent='STAGE '+stage+'　戦闘準備';
+  $('prep-balance').textContent=garage.available(profile)+' PT';
+  const roster=missionMaps[stage-1].enemies;
+  const counts=new Map();
+  for(const [,,k] of mode==='solo'?roster.slice(0,-2):roster)counts.set(k,(counts.get(k)||0)+1);
+  $('lineup').replaceChildren(...Array.from(counts,([k,n])=>card(k,n+'機')));
+  $('equipment').replaceChildren(...profile.garage.shells.map(i=>new Option(garage.shells[i][0],i)));
+  $('equipment').value=profile.garage.active;
+  $('equipment').disabled=lockedIn;
+  $('upgrade').disabled=lockedIn||!garage.unlocked(profile);
+  $('upgrade').textContent=garage.unlocked(profile)?'強化・購入':'24面クリアで解放';
+  $('deploy').disabled=lockedIn;
+  $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'戦闘開始':'準備完了';
+}
+function openPreparation(){
+  running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;
+  resetControls();updatePauseButton();renderPreparation();
+  if(!$('brief').open)$('brief').showModal();
+  $('brief').scrollTop=0;
+}
+function begin(){
+  if(mode==='guest')return;
+  roundId++;
+  openPreparation();
+  if(mode==='host')sendBrief();
+}
+function closePreparation(){
+  preparing=false;lockedIn=false;
+  $('brief').close();
+}
+function sendBrief(){
+  send({kind:'prepare',roundId,stage,lives});
+}
+function tryDeploy(){
+  if(!preparing||!lockedIn||mode==='guest'||(mode==='host'&&!guestReady))return;
+  closePreparation();
+  startBattle();
+  if(mode==='host')sendState();
+}
+function handlePreparation(d){
+  if(d.kind==='prepare'&&mode==='guest'){
+    if(d.roundId>roundId){
+      roundId=d.roundId;stage=d.stage;lives=d.lives;
+      openPreparation();
+    }
+    return true;
+  }
+  if(d.kind==='ready'&&mode==='host'&&preparing&&d.roundId===roundId&&!guestReady){
+    guestGear=d.gear;guestReady=true;tryDeploy();return true;
+  }
+  return false;
+}
+function installBriefing(){
+  $('guide').onclick=showGuide;
+  $('brief').oncancel=e=>e.preventDefault();
+  $('equipment').onchange=()=>{
+    if(!preparing||lockedIn||running)return;
+    const s=loadSolo(),id=Number($('equipment').value);
+    if(s.garage.shells.includes(id)&&garage.change(s,'shell',id))writeSolo(s);
+    renderPreparation();
+  };
+  $('upgrade').onclick=()=>{
+    if(!preparing||lockedIn||running||!garage.unlocked(loadSolo()))return;
+    renderGarage();$('garage-dialog').showModal();$('garage-dialog').scrollTop=0;
+  };
+  $('deploy').onclick=()=>{
+    if(!preparing||lockedIn||running)return;
+    lockedIn=true;renderPreparation();
+    if(mode==='guest')send({kind:'ready',roundId,gear:garage.loadout(loadSolo())});
+    tryDeploy();
+  };
+}

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     print(page.evaluate("""() => {
       const check=(ok,msg)=>{if(!ok)throw Error(stage+' '+msg)};
       let routes=0, failures=[],maxVisible=0;
-      for(mode of ['solo','host'])for(stage=1;stage<=200;stage++){
+      for(mode of ['solo','host'])for(stage=1;stage<=300;stage++){
         init();
         check(!!p2===(mode==='host'),'second player');
         check(E.length===missionMaps[stage-1].enemies.length-(p2?0:2),'count');

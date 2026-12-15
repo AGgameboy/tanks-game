@@ -21,8 +21,15 @@ with sync_playwright() as pw:
             }
           });
         }""",'host' if page==host else 'guest')
+    guest.wait_for_function("preparing")
+    host.click('#deploy')
+    assert host.evaluate("!running")
+    guest.click('#deploy')
     guest.wait_for_function('running&&p2&&stage===1',timeout=3500)
     host.evaluate("stage=200;lives=5;begin()")
+    guest.wait_for_function('preparing && stage===200')
+    guest.click('#deploy')
+    host.click('#deploy')
     guest.wait_for_function('stage===200&&lives===5&&E[0].hp===7&&p2.style[0]===1')
     guest.evaluate("action('mine')")
     host.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)

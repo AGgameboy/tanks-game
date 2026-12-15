@@ -1,4 +1,4 @@
-"""Run from repo root with the game on localhost:8123. Output goes to review241."""
+"""Run from repo root with the game on localhost:8123. Output goes to review250."""
 import base64
 import hashlib
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 from subprocess import check_output
 from playwright.sync_api import sync_playwright
 
-OUT = Path('review241')
+OUT = Path('review250')
 OUT.mkdir(exist_ok=True)
 BASE = '48e401d3880782966062356a5a21d653f5c9ed6b'
 REFERENCE = 'c530d20852084f093283a97bcc145e31bf87bd52'
@@ -29,7 +29,7 @@ with sync_playwright() as pw:
                 page.route('http://127.0.0.1:8123/'+('' if path=='index.html' else path+'*'),
                            lambda r,req,f=path:r.fulfill(body=source(BASE,f),content_type='text/html; charset=utf-8' if f.endswith('html') else 'application/javascript'))
         page.goto('http://127.0.0.1:8123/',timeout=5000)
-        assert page.title()==('TANKS 2.4.0' if old else 'TANKS 2.4.1')
+        assert page.title()==('TANKS 2.4.0' if old else 'TANKS 2.5.0')
         return page
 
     page=game()
@@ -48,7 +48,7 @@ with sync_playwright() as pw:
         ctx.fillStyle=color;ctx.font='bold '+size+'px sans-serif';ctx.fillText(txt,x,y)
       }
       label('TANKS   /   SHELL COMPARISON',22,35,'#ffc369',22);
-      label('2.3.0   ORIGINAL',196,78);label('2.4.1   BODY',466,78);label('2.4.1   IN FLIGHT',736,78);
+      label('2.3.0   ORIGINAL',196,78);label('2.5.0   BODY',466,78);label('2.5.0   IN FLIGHT',736,78);
       function render(fn,b,fx=false){
         const el=document.createElement('canvas');el.width=60;el.height=22;
         const d=el.getContext('2d',{willReadFrequently:true});
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
     assert baseline['trace']==new['trace']
     print('630 ticks: identical RNG counts and non-particle host packets. State SHA256',
           hashlib.sha256(json.dumps(new['trace']).encode()).hexdigest())
-    print('Peak JSON characters including visual particles (2.4.0 / 2.4.1):',baseline['peak'],new['peak'])
+    print('Peak JSON characters including visual particles (2.4.0 / 2.5.0):',baseline['peak'],new['peak'])
     image=page.evaluate("""()=>{
       const sheet=document.createElement('canvas');sheet.width=960;sheet.height=590;
       const out=sheet.getContext('2d');
@@ -116,7 +116,7 @@ with sync_playwright() as pw:
       mode='solo';stage=1;conn=null;
       const names=['通常','高速','多重反射','貫通','炸裂','敵弾','敵弾・高速'];
       out.font='bold 17px sans-serif';out.fillStyle='#ffd58c';
-      out.fillText('2.4.1    /    FLIGHT',155,30);out.fillText('AFTER WALL CONTACT',580,30);
+      out.fillText('2.5.0    /    FLIGHT',155,30);out.fillText('AFTER WALL CONTACT',580,30);
       for(let i=0;i<7;i++){
         init();p.x=520;p.y=250;
         const t=i<5?p:tank(520,250,i===5?1:2);

@@ -31,7 +31,7 @@ with sync_playwright() as pw:
     print(page.evaluate("""()=>{
       function check(ok,msg){if(!ok)throw Error(stage+' '+msg)}
       let counts={soft:0,hole:0,wood:0,gate:0,chain:0,slide:0,joins:0};
-      for(stage=1;stage<=200;stage++){
+      for(stage=1;stage<=300;stage++){
         init();
         for(const w of walls){
           counts[w.kind]++;
@@ -55,13 +55,13 @@ with sync_playwright() as pw:
       }
       mode='solo';stage=1;lives=2;init();clearMission();saveSolo(2,2,1);
       check(garage.available(loadSolo())===1,'duplicate reward');
-      for(stage=2;stage<=48;stage++){init();clearMission()}
+      for(stage=2;stage<=23;stage++){init();clearMission()}
       check(!garage.unlocked(loadSolo()),'locked');
       init();clearMission();
       const s=loadSolo();
-      check(s.stage===50&&garage.unlocked(s)&&garage.available(s)===49,'49');
+      check(s.stage===25&&garage.unlocked(s)&&garage.available(s)===24,'24');
       check(garage.change(s,'part',0)&&garage.change(s,'shell',1),'purchase');
-      check(!garage.change(s,'shell',1)&&garage.available(s)===39,'duplicate');
+      check(!garage.change(s,'shell',1)&&garage.available(s)===14,'duplicate');
       writeSolo(s);
       mode='host';stage=100;init();
       let packet;
@@ -84,11 +84,11 @@ with sync_playwright() as pw:
       return counts;
     }"""))
     page.reload()
-    assert page.evaluate('p.speed===128&&p.bullet===245&&garage.available(loadSolo())===39')
+    assert page.evaluate('p.speed===128&&p.bullet===245&&garage.available(loadSolo())===14')
     page.tap('#garage-open')
     assert page.locator('#garage-list section').count()==12
     page.keyboard.press('Escape')
-    page.tap('#start')
+    page.tap('#start'); page.tap('#deploy')
     page.evaluate('E.forEach(e=>e.cool=100);walls=[]')
     box=page.locator('#field').bounding_box()
     x,y=box['x']+box['width']*.7,box['y']+box['height']*.5
@@ -106,7 +106,7 @@ with sync_playwright() as pw:
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.context.set_offline(True)
     page.reload(wait_until='domcontentloaded')
-    assert page.evaluate('missionMaps.length===200 && typeof terrain==="function" && p.speed===128')
+    assert page.evaluate('missionMaps.length===300 && typeof terrain==="function" && p.speed===128')
     print('Offline shell passed (automatic registration on localhost)')
     assert not errors,errors
     browser.close()

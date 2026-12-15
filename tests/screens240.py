@@ -5,7 +5,7 @@ with sync_playwright() as pw:
     page.route('https://**/*',lambda route:route.abort())
     page.goto('http://127.0.0.1:8123/')
     def snap(name):
-        page.screenshot(path='review240/'+name+'.png')
+        page.screenshot(path='review250/'+name+'.png')
     page.evaluate("""()=>{
         const s=loadSolo();s.best=199;s.stage=200;s.lives=5;
         for(let i=0;i<7;i++)for(let j=0;j<=(i===0?6:1);j++)garage.change(s,'part',i);
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     page.click('#extras')
     snap('modes')
     page.keyboard.press('Escape')
-    page.click('#start')
+    page.click('#start');page.click('#deploy')
     page.wait_for_timeout(160)
     snap('boss200')
     page.evaluate("""()=>{
