@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TANKS 外観試作（非公開レビュー用）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#27261f;color:#f2e6d2;font:15px system-ui;overscroll-behavior:none}main{max-width:1160px;padding:20px;margin:auto}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:24px 0 10px}p{color:#d4c4a8;margin:4px 0 12px}canvas{display:block;width:100%;height:auto}#arena{border:1px solid #806f51;border-radius:6px}#enemies{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.tank-card{background:#352e24;border:1px solid #66533b;border-radius:6px;padding:8px;min-width:0}.tank-card canvas{background:#e1bf8e;border-radius:4px}.tank-card strong{display:block;margin-top:5px;white-space:normal}.tank-card small{font-size:11px;color:#d8c8af}.garage{display:grid;grid-template-columns:220px 1fr;gap:12px}.preview{background:#e1bf8e;border-radius:6px;align-self:start}.options{display:grid;gap:8px}.part{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.part>b{flex:0 0 65px}.part button{background:#443b2d;border:1px solid #a38c68;color:#e9ddc7;border-radius:5px;padding:8px 10px;min-height:44px;touch-action:manipulation;font:inherit}.part button[aria-pressed=true]{background:#e8d7b8;color:#30271e;border-color:#f9e9c4}.note{font-size:12px;color:#cdbb9d}@media(max-width:600px){main{padding:12px}.garage{grid-template-columns:1fr}.preview{max-width:220px}}
+</style><main>
+<h1>TANKS｜戦車外観・カスタム試作</h1><p>現行2.5.0と同じ配色・描画サイズを使用。戦闘処理・セーブには接続していません。</p>
+<h2>実寸相当の木製ステージ表示</h2><canvas id="arena" width="852" height="552" aria-label="木製ステージ上での戦車試作の表示"></canvas>
+<h2>敵全28種</h2><p>能力の浮遊記号を廃止した専用造形案。色は既存の敵IDと一致。</p><div id="enemies"></div>
+<h2>自機の外装組み合わせ</h2><p>すべて試着可能。外観解放はPTと独立する予定です。</p><div class="garage"><canvas class="preview" id="player" width="220" height="150"></canvas><div class="options" id="options"></div></div>
+<p class="note">解放条件は暫定。実戦への反映・実機確認・正式公開は未実施。</p></main>
+<script src="../terrain.js"></script>
+<script>
+'use strict';
+const names=["木製砲台","灰色巡回","高速砲","反射砲台","紫機動","黄土工兵","赤追撃","白迷彩","黒精鋭","紫二連装","橙狙撃","地雷車","青灰重装甲","司令車","追従","三式","クラスター","ビーム","特殊装甲","不可視弾","棘突撃","高機動散弾","反射装甲","迎撃","迫撃砲","分裂","妨害","修復"], colors=["#98734e","#81878b","#70b6ce","#638345","#895b9d","#c6a33d","#a74739","#e3ded1","#343434","#91518f","#cd5835","#c28831","#51606b","#822a24","#577e48","#af6546","#5667ae","#ce425a","#296b71","#805996","#a43a29","#3f879f","#ad8136","#427353","#735850","#467f86","#a05388","#568d68"], features=["固定台座・短砲身","角型砲塔・標準砲","細身車体・長砲身","低い砲塔・反射板","斜め装甲・軽量砲塔","後部地雷ラック","低い八角砲塔・太砲身","白い車体・暗灰の迷彩","二重装甲・長砲身","左右独立の二連砲","細い長砲身・照準部","後部円形地雷ラック","重装甲・扇形二連砲","段付き装甲・砲塔","双発ランチャー","三連装発射器","円形多孔発射器","幅広い角型照射口","全周を囲う装甲","短砲口・暗色覆い","車体前方の棘（砲身なし）","細身車体・広角三連砲","前面反射板","旋回迎撃器・左右センサー","短く大きな砲口","左右分割車体","後部アンテナ・妨害器","後部修理工具箱"];
+const dark='#302e2a', edge='#282722', metal='#55534c', glow='#e4d5ae';
+const box=(g,x,y,w,h,fill,stroke=edge,r=0)=>{g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=1.3;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();if(stroke)g.stroke()};
+const poly=(g,p,fill,stroke=edge)=>{g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=1.3;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();if(stroke)g.stroke()};
+const disk=(g,x,y,r,fill,stroke=edge)=>{g.fillStyle=fill;g.strokeStyle=stroke;g.lineWidth=1.3;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(stroke)g.stroke()};
+function barrel(g,length,w,c,y=0,angle=0,start=3){g.save();g.rotate(angle);box(g,start,y-w/2,length-start,w,c,edge,.6);g.restore()}
+function turret(g,shape,c){if(shape==='round')disk(g,0,0,9,c);
+ else if(shape==='angle')poly(g,[[-9,-7],[3,-9],[9,-4],[9,4],[3,9],[-9,7]],c);
+ else if(shape==='oct')poly(g,[[-7,-9],[7,-9],[10,-5],[10,5],[7,9],[-7,9],[-10,5],[-10,-5]],c);
+ else box(g,-9,-8,18,16,c,edge,shape==='square'?1:3)}
+function render(g,x,y,k,scale=1,a=0,t=a,style={}){
+ g.save();g.translate(x,y);g.scale(scale,scale);
+ const c=k<0?(style.color||'#397bb5'):colors[k];const slender=[2,4,21].includes(k)||k<0&&style.body==='light';
+ const width=slender?12:15;
+ g.save();g.rotate(a);g.fillStyle='#0002';g.fillRect(-15,-11,35,28);
+ for(const y of [-width,width-5]){box(g,-17,y,34,6,style.track==='brass'?'#926525':dark,edge,1);for(let xx=-14;xx<17;xx+=5)box(g,xx,y+1,3.5,4,style.track==='brass'?'#b58a45':metal,null,.4)}
+ if(slender)poly(g,[[-15,-8],[10,-8],[15,-5],[15,5],[10,8],[-15,8]],c);
+ else if(k<0&&style.body==='armor'||[8,12,13,18,22].includes(k))poly(g,[[-15,-10],[11,-10],[16,-6],[16,6],[11,10],[-15,10]],c);
+ else box(g,-15,-10,30,20,c,edge,1.2);
+ box(g,-13,-9,22,2,'#ffffff35',null);
+ if(k===7||k<0&&style.camo==='forest'){g.fillStyle='#24352b70';for(let j=-12;j<10;j+=9)g.fillRect(j,j%7-2,5,6)}
+ if(k===5||k===11){for(let j=-6;j<=6;j+=6)disk(g,-11,j,2.6,k===5?metal:'#393e30')}
+ if([8,12,13,18].includes(k)){for(const yy of [-9,6])box(g,-13,yy,25,3,metal,edge,.5)}
+ if(k===18){box(g,-15,-10,3,20,glow);box(g,12,-10,3,20,glow)}
+ if(k===22)poly(g,[[12,-11],[18,-7],[18,7],[12,11]],'#d3b46d');
+ if(k===20){for(const yy of [-6,6])poly(g,[[13,yy-4],[25,yy],[13,yy+4]],'#ae4b36')}
+ if(k===25){box(g,-15,-9,12,18,c);box(g,0,-9,15,18,c);box(g,-3,-8,3,16,dark,null)}
+ if(k===26){box(g,-14,-7,6,14,metal);box(g,-17,-.9,9,1.6,dark);disk(g,-17,0,2,'#d1b0d4')}
+ if(k===27){box(g,-14,-7,9,14,'#e7ded0');box(g,-12,-4,5,8,'#497f73');box(g,-11,-9,3,2,metal)}
+ g.restore();
+ g.save();g.rotate(t);
+ const single=(len=26,w=6)=>barrel(g,len,w,c);
+ switch(k){
+ case 0:single(23,7);box(g,-10,-9,20,18,c);break;
+ case 1:single();turret(g,'square',c);break;
+ case 2:single(28,4);turret(g,'angle',c);break;
+ case 3:single(25,7);turret(g,'oct',c);box(g,7,-8,3,16,glow);break;
+ case 4:single(25,5);turret(g,'angle',c);break;
+ case 5:single(24,5);turret(g,'round',c);break;
+ case 6:single(27,8);turret(g,'oct',c);break;
+ case 7:single(25,5);turret(g,'round',c);box(g,-6,-4,8,3,'#6b7770',null);break;
+ case 8:single(28,6);turret(g,'oct',c);box(g,-6,-5,12,10,'#565550');break;
+ case 9:for(const yy of [-5,5])barrel(g,27,5,c,yy);turret(g,'square',c);break;
+ case 10:single(35,4);turret(g,'angle',c);box(g,18,-3,5,6,metal);break;
+ case 11:single(22,5);turret(g,'square',c);break;
+ case 12:for(const angle of [-.26,.26])barrel(g,27,6,c,0,angle);turret(g,'oct',c);break;
+ case 13:for(const yy of [-5,5])barrel(g,26,7,c,yy);turret(g,'square',c);box(g,-7,-6,14,12,'#a95040');break;
+ case 14:for(const yy of [-5,5]){barrel(g,25,7,c,yy);box(g,22,yy-3,3,6,metal)}turret(g,'square',c);break;
+ case 15:for(const yy of [-6,0,6])barrel(g,25,4,c,yy);turret(g,'square',c);break;
+ case 16:barrel(g,22,12,c);turret(g,'round',c);box(g,17,-6,6,12,metal);for(let yy=-3;yy<=3;yy+=3)disk(g,20,yy,1,dark,null);break;
+ case 17:barrel(g,26,9,c);turret(g,'square',c);box(g,22,-7,6,14,metal);box(g,25,-4,2,8,'#aabfca',null);break;
+ case 18:single(24,5);turret(g,'oct',c);box(g,-6,-5,12,10,'#75a7a5');break;
+ case 19:single(25,5);turret(g,'angle',c);box(g,17,-5,9,10,'#4c3e5c');break;
+ case 20:turret(g,'square',c);break;
+ case 21:for(const angle of [-.36,0,.36])barrel(g,25,4,c,0,angle);turret(g,'angle',c);break;
+ case 22:single(24,5);turret(g,'oct',c);break;
+ case 23:single(22,5);turret(g,'round',c);for(const yy of [-8,8])disk(g,3,yy,3,'#b5c69d');break;
+ case 24:barrel(g,19,12,c);turret(g,'square',c);box(g,14,-7,7,14,metal,edge,1);box(g,17,-4,3,8,dark,null);break;
+ case 25:single(25,5);turret(g,'square',c);box(g,-2,-7,2,14,dark,null);break;
+ case 26:single(25,5);turret(g,'round',c);box(g,-9,-3,4,6,'#cf9dbb');break;
+ case 27:single(25,5);box(g,-3,-7,13,14,c,edge,2);break;
+ default:single(style.barrel==='long'?29:style.barrel==='short'?22:26,style.barrel==='wide'?8:5);turret(g,style.turret||'round',c);
+ }
+ g.restore();g.restore();
+}
+const $=id=>document.getElementById(id);
+for(let k=0;k<names.length;k++){const article=document.createElement('article');article.className='tank-card';const canvas=document.createElement('canvas');canvas.width=140;canvas.height=85;canvas.setAttribute('aria-label',names[k]);render(canvas.getContext('2d'),62,42,k,1.75);const label=document.createElement('strong');label.textContent=names[k];const detail=document.createElement('small');detail.textContent=features[k];article.append(canvas,label,detail);$('enemies').append(article)}
+const arena=$('arena').getContext('2d');arena.drawImage(board,0,0);arena.save();arena.translate(26,26);terrain(arena,[{x:200,y:150,kind:'wood'},{x:200,y:200,kind:'wood'},{x:350,y:100,kind:'wood'},{x:400,y:100,kind:'wood'},{x:350,y:300,kind:'wood'},{x:400,y:300,kind:'soft'},{x:550,y:150,kind:'wood'},{x:550,y:200,kind:'wood'},{x:550,y:250,kind:'wood'},{x:600,y:150,kind:'hole'}]);render(arena,100,250,-1,1,0,0,{color:'#238867'});render(arena,410,55,14,1,0,2.5);render(arena,640,350,20,1,Math.PI,Math.PI);render(arena,450,400,21,1,Math.PI,Math.PI);render(arena,140,90,10,1,Math.PI/2,.4);render(arena,640,80,17,1,Math.PI,2.4);arena.restore();
+const parts=[['body','車体',[['standard','標準'],['light','軽装'],['armor','装甲']]],['turret','砲塔',[['round','丸型'],['square','角型'],['angle','傾斜型'],['oct','八角型']]],['barrel','砲身',[['standard','標準'],['short','短型'],['long','長型'],['wide','太型']]],['track','履帯',[['black','黒鉄'],['brass','真鍮']]],['color','塗装',[['#397bb5','青'],['#238867','翡翠'],['#773e3a','赤銅'],['#39475e','紺'],['#a28a57','砂色']]],['camo','迷彩',[['solid','無地'],['forest','森林']]]];
+const style=Object.fromEntries(parts.map(([key,,choices])=>[key,choices[0][0]]));
+function player(){const g=$('player').getContext('2d');g.clearRect(0,0,220,150);render(g,100,75,-1,3,0,0,style)}
+for(const [key,label,values] of parts){const row=document.createElement('div');row.className='part';const heading=document.createElement('b');heading.textContent=label;row.append(heading);for(const [value,title] of values){const b=document.createElement('button');b.type='button';b.textContent=title;b.setAttribute('aria-pressed',String(style[key]===value));b.onclick=()=>{style[key]=value;for(const other of row.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));player()};row.append(b)}$('options').append(row)}player();
+</script></html>
