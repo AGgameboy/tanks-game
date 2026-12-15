@@ -30,8 +30,8 @@ with sync_playwright() as pw:
         print('Captured 100 solo canvases')
     print(page.evaluate("""()=>{
       function check(ok,msg){if(!ok)throw Error(stage+' '+msg)}
-      let counts={soft:0,hole:0,wood:0,joins:0};
-      for(stage=1;stage<=100;stage++){
+      let counts={soft:0,hole:0,wood:0,gate:0,chain:0,slide:0,joins:0};
+      for(stage=1;stage<=200;stage++){
         init();
         for(const w of walls){
           counts[w.kind]++;
@@ -106,7 +106,7 @@ with sync_playwright() as pw:
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     page.context.set_offline(True)
     page.reload(wait_until='domcontentloaded')
-    assert page.evaluate('missionMaps.length===100 && typeof terrain==="function" && p.speed===128')
+    assert page.evaluate('missionMaps.length===200 && typeof terrain==="function" && p.speed===128')
     print('Offline shell passed (automatic registration on localhost)')
     assert not errors,errors
     browser.close()

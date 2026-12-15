@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from playwright.sync_api import sync_playwright
 
-base = '547f26f2950e0f04399dcb3ad1221b93bcc5186b'
+base = 'c530d20852084f093283a97bcc145e31bf87bd52'
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args):
@@ -23,7 +23,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 with TemporaryDirectory() as tmp, sync_playwright() as pw:
     old = root = Path(tmp)
-    for name in ['index.html','sw.js','garage.js','audio.js','missions.js','manifest.webmanifest','icons/tank-192.png','icons/tank-512.png']:
+    for name in ['index.html','sw.js','terrain.js','garage.js','audio.js','missions.js','manifest.webmanifest','icons/tank-192.png','icons/tank-512.png']:
         target=old/name
         target.parent.mkdir(exist_ok=True)
         target.write_bytes(check_output(['git','show',base+':'+name]))
@@ -46,37 +46,37 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         page.context.set_offline(True)
         page.reload()
         assert page.title()=='TANKS '+'.'.join(version),page.title()
-        assert run('missionMaps.length===100 && typeof garage.stats==="function" && !!p')
-        assert run("typeof terrain==='function'")== (version=='230')
+        assert run('missionMaps.length')==(200 if version=='240' else 100)
+        assert run("typeof terrain==='function'")and run('!!p')
         page.context.set_offline(False)
         page.reload()
         print(version,'cache and offline boot OK')
 
-    switch(old,'220')
-    raw=run("""()=>{
-      writeSolo({stage:61,best:60,lives:2,garage:{selected:1,owned:[{id:1,levels:[1,1]}]}});
+    switch(old,'230')
+    raw=run('''()=>{
+      const s=loadSolo();Object.assign(s,{stage:1,best:100,lives:3});
+      garage.change(s,'part',0);garage.change(s,'shell',1);writeSolo(s);
       player=1;writeSolo({stage:49,best:48,lives:1});player=0;
-      return [localStorage['tanksSolo.player1'],localStorage['tanksSolo.player2']];
-    }""")
+      return [1,2].map(i=>localStorage['tanksSolo.v230.player'+i]);
+    }''')
     assert all(raw)
-    switch(Path.cwd(),'230')
-    check_backup="[1,2].map(i=>localStorage['tanksSolo.backup.v220.player'+i])"
+    switch(Path.cwd(),'240')
+    check_backup="[1,2].map(i=>localStorage['tanksSolo.backup.v230.player'+i])"
     assert run(check_backup)==raw
-    assert run("""stage===61&&lives===2&&garage.available(loadSolo())===60&&
-        loadSolo(2).stage===49&&loadSolo(2).lives===1&&loadSolo(2).best===48""")
-    assert run("""()=>{const s=loadSolo();return garage.change(s,'part',0)&&writeSolo(s)}""")
-    run('saveSolo(62,1,61)')
-    newer=run("localStorage['tanksSolo.v230.player1']")
-    assert run("[1,2].map(i=>localStorage['tanksSolo.player'+i])")==raw
-    switch(old,'220')
-    assert run('stage===61&&lives===2&&p.speed===140&&p.bullet===171')
-    run('saveSolo(63,3,62)')
-    assert run("localStorage['tanksSolo.v230.player1']")==newer
-    run("""[1,2].forEach(i=>localStorage.setItem('tanksSolo.player'+i,localStorage.getItem('tanksSolo.backup.v220.player'+i)))""")
+    assert run('''stage===101&&lives===3&&garage.available(loadSolo())===90&&p.speed===128&&p.bullet===245&&
+        loadSolo(2).stage===49&&loadSolo(2).lives===1&&loadSolo(2).best===48''')
+    run('saveSolo(151,5,150)')
+    newer=run("localStorage['tanksSolo.v240.player1']")
+    assert run("[1,2].map(i=>localStorage['tanksSolo.v230.player'+i])")==raw
+    switch(old,'230')
+    assert run('stage===1&&lives===3&&p.speed===128&&p.bullet===245')
+    run('saveSolo(63,2,62)')
+    assert run("localStorage['tanksSolo.v240.player1']")==newer
+    run('''[1,2].forEach(i=>localStorage.setItem('tanksSolo.v230.player'+i,localStorage.getItem('tanksSolo.backup.v230.player'+i)))''')
     page.reload()
-    assert run('stage===61&&lives===2&&p.speed===140')
-    switch(Path.cwd(),'230')
-    assert run('stage===62&&lives===1&&p.speed===128&&garage.available(loadSolo())===57')
+    assert run('stage===1&&lives===3&&p.speed===128')
+    switch(Path.cwd(),'240')
+    assert run('stage===151&&lives===5&&p.speed===128&&garage.available(loadSolo())===140')
     assert run(check_backup)==raw
     assert not errors,errors
     print('Both slots, snapshot, migration, rollback, raw restore and new progress OK')
