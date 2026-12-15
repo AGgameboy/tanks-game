@@ -198,7 +198,7 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#reward {right:0;color:#95ffae}}
 #brief,#codex {width:min(760px,94vw);max-height:92dvh;overflow:auto;background:#292720;color:#ffefd1;border:1px solid #b89868;border-radius:14px;padding:clamp(10px,2vw,20px)}
 #brief::backdrop,#codex::backdrop {background:#160f09c9}
-.panel-head,.loadout {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.panel-head {display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .panel-head h2 {font-size:19px;margin:4px 0}
 #prep-balance,#registered {color:#ffd484;font-weight:bold}
 .cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:7px;margin:12px 0}
@@ -209,12 +209,91 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
 #entries {grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
 #entries p {font-size:12px;margin:.4em 0}
 #entries article {min-height:72px}
-.loadout button,#brief button,#codex button {padding:5px 14px}
-#equipment {padding:8px;border-radius:5px;background:#fff0cf}
-#deploy {background:#ffc978;flex-grow:1}
-#brief button:disabled {opacity:.65}
-#brief h3 {margin:8px 0 0;font-size:14px;color:#c9b491}
-@media(max-height:460px){#brief .cards{grid-template-columns:repeat(4,1fr);margin:6px 0}#brief .cards canvas{width:42px}#brief article{font-size:12px;padding:2px}#brief button{padding:4px 9px}}
+#codex button {padding:5px 14px}
+html,body,button,canvas { -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent }
+body.playing main, #brief {touch-action:none}
+dialog,#overlay {overscroll-behavior:contain}
+#brief {
+  --gap:clamp(6px,2.2dvh,16px);
+  --trim:#82633c;
+  --gold:#ebd5ab;
+  width:min(940px,calc(100vw - var(--left) - var(--right) - 12px));
+  max-width:none;
+  max-height:calc(100dvh - var(--top) - var(--bottom));
+  inset:var(--top) var(--right) var(--bottom) var(--left);
+  margin:auto;
+  padding:clamp(9px,3dvh,22px);
+  background:#30291f;
+  box-shadow:0 12px 32px #130c0799;
+  font-variant-numeric:tabular-nums;
+}
+#brief[open] {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#brief::backdrop {background:#160f09ad}
+#brief button {min-height:44px;padding:4px 8px;border-radius:8px;touch-action:none}
+#brief button:focus-visible {outline:3px solid #fff;outline-offset:1px}
+#brief button:active:not(:disabled) {filter:brightness(.84)}
+.prep-top {grid-column:1/-1;display:flex;align-items:center;gap:clamp(8px,1.7vw,22px)}
+#brief h2,#brief h3 {margin:0}
+#brief h2 {font-size:clamp(17px,2.8vw,26px);letter-spacing:.05em}
+#prep-stage {font:bold clamp(13px,1.9vw,18px) system-ui;letter-spacing:.055em;color:var(--gold)}
+#prep-balance {margin-left:auto;font-size:clamp(16px,2.3vw,24px);font-weight:800}
+#brief .back {background:transparent;color:#ead9bf;border:1px solid #867156;font-size:13px}
+#brief h3 {font-size:clamp(13px,1.8vw,17px);color:#ebd9b8;display:flex;align-items:center;gap:9px;margin-bottom:7px}
+#brief h3::after {content:'';height:1px;background:#66543c;flex:1}
+#enemy-total {color:var(--gold);font-weight:600;font-size:.9em}
+#lineup,#equipment {display:grid;margin:0;gap:6px}
+#lineup {grid-template-columns:repeat(2,minmax(0,1fr))}
+#lineup article {display:flex;align-items:center;gap:4px;border-radius:7px;padding:0 7px 0 0;min-width:0}
+#lineup canvas {width:clamp(36px,12dvh,58px);flex:none}
+#lineup article div {flex:1;display:flex;align-items:center;gap:2px;justify-content:space-between;white-space:nowrap}
+#lineup strong {font-size:clamp(11px,1.6vw,15px)}
+#lineup small {color:var(--gold);font-size:clamp(12px,1.7vw,16px);font-weight:800}
+#equipment {grid-template-columns:repeat(6,1fr)}
+#equipment button {grid-column:span 2;display:grid;align-content:center;gap:2px;background:#393128;color:#fff2d9;border:1px solid #88714e;height:clamp(52px,16dvh,76px);font-size:clamp(13px,1.85vw,17px)}
+#equipment button:nth-child(n+4){grid-column:span 3}
+#equipment small {font-size:11px;color:#d6c6ab;font-weight:500}
+#equipment button[data-owned="false"] {background:#28241e;color:#b7ac99;border:1px dashed #625745}
+#equipment button[aria-pressed="true"] {background:#66553b;border:2px solid var(--gold);color:#fff3d9}
+#equipment button[aria-pressed="true"] small {color:#fff1d5;font-weight:700}
+#brief #upgrade,#brief #deploy {min-height:clamp(48px,14dvh,66px);align-self:end}
+#upgrade {background:transparent;border:1px solid #b29a71;color:#fff7e8;font-size:16px}
+#upgrade:disabled {background:#423a2e;color:#d5c7ad;font-size:13px}
+#deploy {background:#806b42;color:#fff5d8;font-size:clamp(18px,2.5vw,23px);font-weight:800;box-shadow:inset 0 -3px #b47930}
+#deploy:disabled {filter:saturate(.5);font-size:14px}
+@media(orientation:landscape) {
+  #brief[open] {grid-template-rows:auto auto auto}
+  #brief[data-dense] #lineup canvas {width:clamp(26px,9dvh,44px)}
+}
+@media(orientation:landscape) and (max-height:360px), (orientation:landscape) and (max-width:735px) {
+  #brief {--gap:6px;padding:8px}
+  #brief h3 {font-size:13px;margin-bottom:4px}
+  #brief button {padding:2px 4px}
+  #brief .back {min-height:35px}
+  #brief #deploy,#brief #upgrade {min-height:44px}
+  #lineup,#equipment {gap:4px}
+  #lineup article {gap:0;padding-right:3px}
+  #lineup canvas {width:min(5.4vw,10dvh)}
+  #lineup strong,#lineup small {font-size:11px}
+  #equipment button {height:46px}
+}
+@media(orientation:landscape) and (max-height:270px) {
+  #brief {--gap:4px;padding:5px}
+  #brief .back {min-height:30px}
+  #brief[data-dense] #lineup canvas {width:21px}
+  #lineup,#equipment {gap:3px}
+}
+@media(orientation:portrait) {
+  #brief[open] {display:flex;flex-direction:column;gap:12px;touch-action:pan-y}
+  #brief {padding:12px}
+  #brief button {touch-action:manipulation}
+  #brief #deploy,#brief #upgrade {width:100%}
+  .prep-top {gap:6px;flex-wrap:wrap}
+  #prep-stage {font-size:12px;padding:4px}
+  #brief h2 {font-size:16px}
+  #brief .back {font-size:12px;padding:4px}
+  #lineup canvas {width:36px}
+  #lineup article {gap:0;padding-right:4px}
+}
 </style>
 </head>
 <body>
@@ -232,13 +311,18 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
   <button id="resume" autofocus>ゲームに戻る</button>
   <button id="return-to-title" onclick="location.reload()">タイトルに戻る</button>
 </dialog>
-<dialog id="brief" aria-labelledby="prep-stage">
-  <div class="panel-head"><h2 id="prep-stage"></h2><span id="prep-balance"></span></div>
-  <h3>敵編成</h3><div class="cards" id="lineup"></div>
-  <div class="loadout"><label>弾種 <select id="equipment"></select></label>
-    <button id="upgrade"></button><button id="deploy"></button>
-    <button onclick="location.reload()">タイトルへ</button>
+<dialog id="brief" aria-labelledby="prep-title">
+  <div class="prep-top">
+    <span id="prep-stage"></span><h2 id="prep-title">戦闘準備</h2>
+    <span id="prep-balance"></span>
+    <button class="back" onclick="location.reload()">タイトルへ</button>
   </div>
+  <div><h3>ENEMY TANKS <span id="enemy-total"></span></h3><div id="lineup"></div></div>
+  <div><h3 id="shell-title">自機装備</h3>
+    <div id="equipment" role="group" aria-labelledby="shell-title"></div>
+  </div>
+  <button id="upgrade"></button>
+  <button id="deploy"></button>
 </dialog>
 <dialog id="codex" aria-labelledby="guide-title">
   <div class="panel-head"><h2 id="guide-title">敵戦車図鑑</h2><span id="registered"></span>
@@ -260,7 +344,7 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0"></script><script src="expansion.js?v=2.5.0"></script><script src="garage.js?v=2.5.0"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0"></script><script src="garage.js?v=2.5.0"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -854,13 +938,19 @@ window.addEventListener('pointercancel', e => finishPointer(e), true);
 window.addEventListener('pointerout', e => {
   if (!e.relatedTarget && !inViewport(e)) finishPointer(e);
 }, true);
+// Keep movement gestures on the field. Scrollable settings and guide dialogs stay usable.
+document.addEventListener('touchmove',e=>{
+  if(!e.cancelable)return;
+  if((running&&!gameMenu.open) || ($('brief').open && !$('garage-dialog').open &&
+      matchMedia('(orientation: landscape)').matches))e.preventDefault();
+},{passive:false});
 window.addEventListener('blur', resetControls);
 window.addEventListener('pagehide', resetControls);
 window.addEventListener('resize', resetControls);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetControls();
 });
-window.addEventListener('keydown',e=>{if(preparing||$('codex').open)return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();c.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();renderSoloTitle();function loop(now) {
+window.addEventListener('keydown',e=>{if(preparing||$('codex').open)return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();renderSoloTitle();function loop(now) {
   const dt = Math.min(.025, (now - last) / 1000 || .016);
   last = now;
   const active = running && (mode !== 'solo' || !gameMenu.open);

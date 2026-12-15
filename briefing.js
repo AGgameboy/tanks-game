@@ -73,19 +73,27 @@ function showGuide(){
 }
 function renderPreparation(){
   const profile=loadSolo();
-  $('prep-stage').textContent='STAGE '+stage+'　戦闘準備';
+  $('prep-stage').textContent='STAGE '+stage;
   $('prep-balance').textContent=garage.available(profile)+' PT';
   const roster=missionMaps[stage-1].enemies;
   const counts=new Map();
   for(const [,,k] of mode==='solo'?roster.slice(0,-2):roster)counts.set(k,(counts.get(k)||0)+1);
   $('lineup').replaceChildren(...Array.from(counts,([k,n])=>card(k,n+'機')));
-  $('equipment').replaceChildren(...profile.garage.shells.map(i=>new Option(garage.shells[i][0],i)));
-  $('equipment').value=profile.garage.active;
-  $('equipment').disabled=lockedIn;
+  $('enemy-total').textContent=(roster.length-(mode==='solo'?2:0))+'機';
+  $('brief').toggleAttribute('data-dense',counts.size>4);
+  garage.shells.forEach(([name],i)=>{
+    const button=$('equipment').children[i];
+    const owned=profile.garage.shells.includes(i);
+    const active=i===profile.garage.active;
+    button.disabled=lockedIn||!owned;
+    button.dataset.owned=String(owned);
+    button.setAttribute('aria-pressed',String(active));
+    button.querySelector('small').textContent=active?'✓ 装備中':owned?'選択可':'未購入';
+  });
   $('upgrade').disabled=lockedIn||!garage.unlocked(profile);
-  $('upgrade').textContent=garage.unlocked(profile)?'強化・購入':'24面クリアで解放';
+  $('upgrade').textContent=garage.unlocked(profile)?'自機強化':'自機強化（24面クリアで解放）';
   $('deploy').disabled=lockedIn;
-  $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'戦闘開始':'準備完了';
+  $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'BATTLE START':'準備完了';
 }
 function openPreparation(){
   running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;
@@ -128,12 +136,32 @@ function handlePreparation(d){
 function installBriefing(){
   $('guide').onclick=showGuide;
   $('brief').oncancel=e=>e.preventDefault();
-  $('equipment').onchange=()=>{
-    if(!preparing||lockedIn||running)return;
-    const s=loadSolo(),id=Number($('equipment').value);
-    if(s.garage.shells.includes(id)&&garage.change(s,'shell',id))writeSolo(s);
-    renderPreparation();
-  };
+  garage.shells.forEach(([name],id)=>{
+    const button=document.createElement('button');
+    button.append(name+"弾",document.createElement('small'));
+    button.onclick=()=>{
+      if(!preparing||lockedIn||running||button.disabled)return;
+      const profile=loadSolo();
+      if(!profile.garage.shells.includes(id)||!garage.change(profile,'shell',id))return;
+      if(writeSolo(profile))renderPreparation();
+    };
+    $('equipment').append(button);
+  });
+  // Suppress the click Safari may synthesize at the end of a drag.
+  const panel=$('brief');
+  let touch=null,dragged=false;
+  panel.addEventListener('pointerdown',e=>{
+    if(e.isPrimary){touch={id:e.pointerId,x:e.clientX,y:e.clientY};dragged=false}
+    else dragged=true;
+  });
+  panel.addEventListener('pointermove',e=>{
+    if(touch?.id===e.pointerId&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>10)dragged=true;
+  });
+  panel.addEventListener('pointercancel',()=>{dragged=true;touch=null});
+  panel.addEventListener('click',e=>{
+    if(dragged&&e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+    touch=null;dragged=false;
+  },true);
   $('upgrade').onclick=()=>{
     if(!preparing||lockedIn||running||!garage.unlocked(loadSolo()))return;
     renderGarage();$('garage-dialog').showModal();$('garage-dialog').scrollTop=0;
