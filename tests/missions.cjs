@@ -2,14 +2,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const maps = vm.runInNewContext(fs.readFileSync(__dirname+'/../missions.js','utf8')+';missionMaps');
-assert.equal(maps.length,100);
+assert.equal(maps.length,200);
 const shapes = new Set();
 let tiles=0;
 for(const [index,{walls,spawns,enemies}] of maps.entries()){
   const label='Mission '+(index+1);
   const blocked=new Set();
   for(const [x,y,w,h,k] of walls){
-    assert(w===50 && h===50 && ['soft','hole','wood'].includes(k),label);
+    assert(w===50 && h===50 && ['soft','hole','gate','slide','chain','wood'].includes(k),label);
     assert(x%50===25 && y%50===25 && x>=25 && x<=725 && y>=25 && y<=425,label);
     blocked.add([x+25,y+25].join());
   }
@@ -29,6 +29,11 @@ for(const [index,{walls,spawns,enemies}] of maps.entries()){
   tiles+=seen.size;
   assert(spawns.length===2 && enemies.length>=3,label);
   for(const [x,y] of [...spawns,...enemies])assert(seen.delete([x,y].join()),label);
-  for(const [,,k] of enemies)assert(Number.isInteger(k)&&k>=0&&k<=8,label);
+  for(const [,,k] of enemies)assert(Number.isInteger(k)&&k>=0&&k<=13,label);
 }
 console.log(shapes.size,'unique arenas, connected 50px cells:',tiles);
+const baseline = require('node:child_process').execFileSync('git', [
+  'show','c530d20852084f093283a97bcc145e31bf87bd52:missions.js'
+],{encoding:'utf8'});
+assert.equal(JSON.stringify(maps.slice(0,100)),JSON.stringify(vm.runInNewContext(baseline+';missionMaps')));
+console.log('Stages 1–100 same as 2.3.0');

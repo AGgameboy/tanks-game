@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8123/')
     lines=page.evaluate("""()=>{
       const original=kill, results=[];
-      for(stage=1;stage<=100;stage++){
+      for(stage=1;stage<=200;stage++){
         const row=[stage];
         for(const armor of [0,1]){
           let shield=armor,seed=stage+31,shots=0;
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
           for(let i=0;i<320&&p.alive;i++){
             update(.025);
             shots=Math.max(shots,B.length);
-            if(E.some(e=>blocked(e.x,e.y,16)))throw Error('AI collision '+stage);
+            if([p,...E].some(e=>e.alive&&blocked(e.x,e.y,16)))throw Error('AI collision '+stage);
           }
           row.push(+p.alive,shots);
         }

@@ -2,9 +2,9 @@
 
 const garage = (() => {
   const parts = [
-    ['移動速度 +3', 4, 5], ['弾速 +5', 4, 5], ['同時弾数 +1', 9, 2],
-    ['装填 −0.03秒', 5, 3], ['設置可能数 +1', 8, 2],
-    ['設置間隔 −0.1秒', 4, 3], ['爆破半径 +5（自爆にも適用）', 5, 3]
+    ['移動速度 +3', 4, 7], ['弾速 +5', 4, 7], ['同時弾数 +1', 9, 3],
+    ['装填時間 −0.03秒', 5, 3], ['地雷数 +1', 8, 3],
+    ['地雷設置間隔 −0.1秒', 4, 4], ['爆破半径 +5（自爆にも適用）', 5, 4]
   ];
   const shells = [
     ['通常', '反射1回', 0], ['高速', '速度+70・反射なし', 6],
@@ -53,14 +53,14 @@ const garage = (() => {
     return true;
   }
   function stats(raw) {
-    const {levels:[drive,velocity,ammo,reload,mines,interval,radius],active} = normalize(100,raw);
+    const {levels:[drive,velocity,ammo,reload,mines,interval,radius],active} = normalize(200,raw);
     return {speed:125+3*drive, bullet:175+5*velocity+(active===1?70:active===2?-25:0),
       max:5+ammo-(active>=3?2:0), bounce:[1,0,3,1,0][active], shell:active,
       reload:.16-.03*reload, mineLimit:2+mines, interval:.55-.1*interval, radius:65+5*radius};
   }
   function render(list,balance,progress,act) {
     const g=progress.garage, coins=available(progress);
-    balance.textContent='残高 '+coins+'枚 ｜ 装備中 '+shells[g.active][0];
+    balance.textContent='残高 '+coins+' PT ｜ 装備中 '+shells[g.active][0];
     list.replaceChildren();
     function row(label,button,disabled,action,i) {
       const section=document.createElement('section'), b=document.createElement('button');
@@ -70,11 +70,26 @@ const garage = (() => {
       section.append(label+' ',b);
       list.append(section);
     }
-    parts.forEach(([label,cost,max],i)=>row(label+' '+g.levels[i]+'/'+max,
-      '強化 '+cost+'枚',g.levels[i]>=max||coins<cost,'part',i));
+    parts.forEach(([label,cost,max],i)=>{
+      const level=g.levels[i], full=level===max;
+      row(label,full?'MAX':'強化 '+cost+' PT',full||coins<cost,'part',i);
+      const section=list.lastElementChild, meter=document.createElement('div');
+      meter.className='meter';
+      meter.setAttribute('role','meter');
+      meter.setAttribute('aria-label',label);
+      meter.setAttribute('aria-valuenow',level);
+      meter.setAttribute('aria-valuemax',max);
+      for(let j=0;j<max;j++){
+        const bar=document.createElement('i');
+        if(j<level)bar.className='on';
+        meter.append(bar);
+      }
+      if(full)section.classList.add('full');
+      section.append(meter);
+    });
     shells.forEach(([name,desc,cost],i)=>{
       const owned=g.shells.includes(i);
-      row(name+' ｜ '+desc,g.active===i?'装備中':owned?'装備':'購入・装備 '+cost+'枚',
+      row(name+' ｜ '+desc,g.active===i?'装備中':owned?'装備':'購入・装備 '+cost+' PT',
         g.active===i||(!owned&&coins<cost),'shell',i);
     });
   }

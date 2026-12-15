@@ -53,7 +53,8 @@ const terrain = (() => {
     return canvas;
   }
   return (g,walls)=>{
-    for(const {x,y,kind,variant} of walls){
+    for(const {x,y,kind,variant,open} of walls){
+      if(open)continue;
       const seed=variant ?? 1+((x*3+y*7)/50%4);
       const key=kind+seed;
       if(!tiles.has(key))tiles.set(key,tile(kind,seed));
