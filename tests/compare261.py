@@ -31,14 +31,14 @@ with sync_playwright() as pw:
     a=old.evaluate(sample,[1,200]);z=new.evaluate(sample,[1,200])
     assert len(a)==304 and a==z
     print('152 matched solo + host at start and up to 160 ticks')
-    catalog=new.evaluate("""()=>missionMaps.slice(0,49).flatMap((m,i)=>{
-      stage=i+1;if(stage===25)return [];mode='solo';init();
+    catalog=new.evaluate("""()=>missionMaps.slice(0,50).flatMap((m,i)=>{
+      stage=i+1;mode='solo';init();
       return [[stage,m.source,E.map(e=>guideData[e.k][0]).join('・'),m.delay,E.filter(e=>clearRoute(p,e,3,true)).length,!!previews[stage]]]
     })""")
     (out/'opening.json').write_text(json.dumps(catalog,ensure_ascii=False))
     for n,src,_,delay,count,preview in catalog:
-        if not preview:continue
-        assert count
+        if not preview:assert n in [25,50]
+        if preview:assert count
         for page,num,v in [(base,src,250),(old,n,260),(new,n,261)]:
             data=page.evaluate("""n=>{stage=n;mode='solo';clock=0;init();draw(0,0);return c.toDataURL('image/jpeg',.95)}""",num)
             (out/f'{n}-{v}.jpg').write_bytes(base64.b64decode(data.split(',')[1]))

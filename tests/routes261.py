@@ -14,9 +14,9 @@ with sync_playwright() as pw:
    start(39);const wall=walls.find(w=>w.kind==='slide'),y=wall.y;
    for(let i=0;i<100;i++)animateWalls(.025);check(wall.y>y+40,'slide');
    start(5);check(blocked(250,200,16)&&!blocked(250,200,3,true),'pit');
-   start(34);Object.assign(p,{x:300,y:200,t:0});fire(p);
+   start(34);p.t=0;fire(p);
    for(let i=0;i<50;i++)update(.025);
-   check(!walls.some(w=>w.kind==='chain'),'chain');
+   check(!E[0].alive&&!walls.some(w=>w.kind==='chain'),'chain');
    for(const n of [13,43]){
      start(n);const s=walls.find(w=>w.kind==='soft');
      const count=walls.length;Object.assign(p,{x:s.x+25,y:s.y+(n===13?85:25)});
