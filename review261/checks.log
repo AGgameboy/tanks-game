@@ -1,0 +1,77 @@
+152 matched solo + host at start and up to 160 ticks
+250-gem1 offline boot OK
+261-r1 offline boot OK
+v250 slots [[16, 24, 124, 97, 3, []], [75, 200, 300, 273, 4, [25, 75, 200]]]
+prepaid [[25, 0, 97], [41, 0, 97], [42, 2, 99], [42, 0, 99], [43, 3, 102]]
+250-gem1 offline boot OK
+261-r1 offline boot OK
+Restored v250 raw, v240 unchanged, v260 retained byte for byte
+Direct v240 import both slots, paid 12 refunded once, shell preserved
+{'sum': 300, 'points': 300, 'transitions': 'OK'}
+260-r2 offline boot OK
+261-r1 offline boot OK
+260-r2 offline boot OK
+261-r1 offline boot OK
+Both raw and normalized slots + available PT identical on update, rollback and re-update
+200 https://ag-tanks-250-trial.fragrantheather6.chatgpt.site/261/ TANKS 2.6.1
+missions.js e60d09f07bd9f512122b89d3d44eeed5076995bc42b83fe11094f9806f770a4b
+gem.js 9ab2f0050b4ffc26536f563c8e99253e89aaed7d3f343316d247ab1e21ed3597
+garage.js 5109bef5dc6e16f0f44b196ace76b4cf6d828820fd6dcff524f4b833d26f1512
+art.js 7b4d8b03ca5410664071c187cf22fe8d7aa90d5f3ac4a07b3d3dcdf2e9595d47
+expansion.js 98151bf9a833cf02dbeaf9f8a103ea326d4652987b5a618fe5a988f339d08052
+terrain.js 7029a5896faff12dc29ee5b3ddf40fc44861545281ecd6b17a9f9237e39977c6
+reinforcements.js 930deda866d7101778349f74aaea4bec6da829667ee0f97d38ac433a20d20059
+gem-hit.wav 27589079056a39ca9f11e81c5ed6c2ced9d03e2e46424741d74c1be075fca051
+gem-break.wav 62cc8d33c12b56e90141cfae52f4dbc069d63a18b1bed17a23a97b597edee63d
+75 Topaz manual launch, 7 hits + 1 break, title OK
+Offline shell and isolated progress OK
+briefing250 exit=0
+tests/briefing250.py
+400 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
+turn250 exit=0
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 300, 3.833199999999996, 152.5599389712293, 250, 1, 1]
+portrait start with unsupported lock OK
+180-degree event, rejected orientation lock and manual resume OK
+prices250 exit=0
+tests/prices250.py
+76 price boundaries including MAX passed
+iPhone 13 landscape emulation: 2.6.1 title, preparation, 4 / 16 PT rejection and persisted balance passed
+refund250 exit=0
+Slot 0 refund, cancel, lock, repeated purchases, reload, restoration OK
+Slot 1 refund, cancel, lock, repeated purchases, reload, restoration OK
+Write failure leaves both saves intact
+projectiles241 exit=0
+Peak JSON characters including visual particles (2.4.0 / 2.6.1): 7549 7469
+Flight and wall contact: 5 shells + ordinary and fast enemy shots PASS
+Guest smoke follows velocity, one sample per snapshot PASS
+enemies250 exit=0
+152 twin shot, time, separation, survivors: ['TANKS 2.4.1', [[7.400000000000038, 4.584474871330471]], 0] ['TANKS 2.6.1', [[7.400000000000038, 14.548371616353345]], 2]
+640 configurations: shot speed, reload, actual fire ticks, simultaneous shots, bounces match 2.4.1
+28 attacks and rear damage, armor, weak points and special counters OK
+commanders250 exit=0
+{'stage': 150, 'lossRetryRewards': True, 'forms': [5], 'idleWins': 0}
+{'stage': 175, 'lossRetryRewards': True, 'forms': [6], 'idleWins': 0}
+{'stage': 200, 'lossRetryRewards': True, 'forms': [7, 8, 9], 'idleWins': 0}
+gemReview exit=0
+tests/gemReview.py
+10 approved pairs pixel-identical, 8 legacy records, 10 guide icons, prep, battle, hit and break OK
+coop240 exit=0
+175 host/guest HP, warning angle, impact, lives and ready lock OK
+200 host/guest HP, warning angle, impact, lives and ready lock OK
+Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK
+touch250 exit=0
+390 844 [0, 0, 711.5, 6]
+844 390 [0, 0, 345.453125, 6]
+Landscape, portrait, direct shell taps, drag, stick release/cancel OK
+title217 exit=0
+844 9 exits, drift 0/8/11/13, keyboard, stale events, campaign/replay/endless/host/guest, both slots OK
+1024 ['prep-title', '', '再挑戦 117', '× 3', 'STAGE 117', 117, 3]
+1024 9 exits, drift 0/8/11/13, keyboard, stale events, campaign/replay/endless/host/guest, both slots OK
+lanes217 exit=0
+tests/lanes217.py
+11 blocked lanes resumed, K18 induced hit, late friendly hit, mortar retry/damage, two safe spread lanes OK
+picker250 exit=0
+1280 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+Desktop pointer, Enter, Space, Escape and focus OK
+1280 stage 200, manual replay, sensitivity and independent saves OK
+balance exit=0
