@@ -36,7 +36,7 @@ function chainBlast(center,radius) {
 function prepareEnemy(e) {
   if(e.k===12||e.k===27)e.hp=2;
   if(e.k===13){
-    e.boss=(stage-100)/25;
+    e.boss=stage/25;
     gems.prepare(e,stage);
   }
   e.armor=e.hp;
@@ -67,7 +67,7 @@ function specialFire(e,target) {
   if(e.k===9)spread=[-.085,.085];
   for(const offset of spread){e.t=angle+offset;fire(e,e.k===9?Math.sign(offset)*5:0)}
   e.t=angle;
-  e.cool=(e.k===10?2.7:2.25)*(stage>=176?.8:1);
+  e.cool=(e.k===10?2.7:2.25)*(missionMaps[stage-1].source>=176?.8:1);
 }
 
 function specialWall(w) {
@@ -202,7 +202,7 @@ function markChoice(group,value){
 // Require a fresh press and release on the same control. Trusted zero-detail
 // clicks also admit keyboard activation and assistive technology.
 function guardChoices(){
-  const targets='#brief .back,#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
+  const targets='#brief .back,#upgrade,#garage-tabs button,#garage-open,#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
   let press=null;
   const cancel=()=>{press=null};
   document.addEventListener('pointerdown',e=>{
@@ -269,7 +269,7 @@ function installExtras(){
     list.scrollTop=0;
     if(selected)list.children[selected-1].scrollIntoView({block:'nearest'});
   };
-  // Jump through long lists without tabbing through all 300 stages.
+  // Jump through long lists without tabbing through all 200 stages.
   list.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     const current=Number(e.target.value)-1;

@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.5.0</title>
+<title>TANKS 2.6.0</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -364,11 +364,19 @@ dialog[open] {overscroll-behavior:none}
   #brief[open] {touch-action:none}
   body.playing header {font-size:clamp(11px,2.2vw,14px);gap:3px;white-space:nowrap}
 }
+#garage-tabs #customize{margin:0;width:auto}
+#garage-dialog>form{float:right;margin:0}
+#garage-dialog>form button{padding:6px 16px;font-size:14px}
+#garage-tabs{clear:both;display:flex;gap:6px;position:sticky;top:0;background:#29231c;padding:5px 0;z-index:2}
+#garage-tabs button{flex:1;font-size:15px;min-height:42px;padding:6px;background:#493c2c;color:#ffe5ab}
+#garage-tabs button[aria-pressed=true]{background:#e7bf70;color:#241b10}
+#garage-list[data-active=part] [data-group=shell],#garage-list[data-active=shell] [data-group=part]{display:none}
+#unlock-note{font-size:13px}
 </style>
 </head>
 <body>
 <div id="turn-note" role="status" hidden>横向きに戻してください。協力戦は進行中です。</div>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.5.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.6.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -381,7 +389,7 @@ dialog[open] {overscroll-behavior:none}
     <button value="54">低め</button><button value="42">標準</button><button value="31">高め</button>
   </div>
   <button id="resume" autofocus>ゲームに戻る</button>
-  <button id="return-to-title" onclick="location.reload()">タイトルに戻る</button>
+  <button id="return-to-title" onclick="returnTitle()">タイトルに戻る</button>
 </dialog>
 <dialog id="brief" aria-labelledby="prep-title">
   <div class="prep-top">
@@ -411,7 +419,7 @@ dialog[open] {overscroll-behavior:none}
     <button id="replay-stage" aria-haspopup="dialog" aria-controls="stage-panel">ステージ選択</button>
     <button id="replay" disabled>再挑戦</button><button id="endless">エンドレス</button>
   </div>
-  <button id="customize" aria-haspopup="dialog">自機の外装　›</button>
+
 </dialog>
 <dialog id="fitting" aria-labelledby="fit-title">
   <div class="picker-head">
@@ -437,9 +445,15 @@ dialog[open] {overscroll-behavior:none}
   <div id="stage-list" role="group" aria-label="クリア済みステージ"></div>
 </dialog>
 <dialog id="garage-dialog"  aria-labelledby="garage-title">
+  <form method="dialog"><button>閉じる</button></form>
   <h2 tabindex="-1" autofocus id="garage-title">自機強化</h2>
   <p id="garage-balance" role="status"></p>
-  <p>ソロ1面から初クリアごとに1 PT。24面クリアで解放。弾種は払い戻し対象外。</p>
+  <nav id="garage-tabs" aria-label="自機設定">
+    <button id="part" aria-pressed="true">性能強化</button>
+    <button id="shell" aria-pressed="false">弾種</button>
+    <button id="customize" aria-haspopup="dialog">外装</button>
+  </nav>
+  <p id="unlock-note"></p>
   <button id="respec">能力PTを振り直す</button>
   <dialog id="refund" aria-labelledby="refund-title">
     <h2 id="refund-title">能力強化をすべて解除しますか？</h2>
@@ -449,55 +463,72 @@ dialog[open] {overscroll-behavior:none}
     <button id="confirm-refund">解除して返還</button>
   </dialog>
   <div id="garage-list"></div>
-  <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0-gem1"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="gem.js?v=2.5.0-gem1"></script><script src="art.js?v=2.5.0-gem1"></script><script src="reinforcements.js?v=2.5.0-gem1"></script><script src="briefing.js?v=2.5.0-gem1"></script><script src="expansion.js?v=2.5.0-gem1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.6.0"></script><script src="missions.js?v=2.6.0"></script><script src="terrain.js?v=2.6.0"></script><script src="gem.js?v=2.6.0"></script><script src="art.js?v=2.6.0"></script><script src="reinforcements.js?v=2.6.0"></script><script src="briefing.js?v=2.6.0"></script><script src="expansion.js?v=2.6.0"></script><script src="garage.js?v=2.6.0"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
-const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
+const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:200};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
 const types=[['#98734e',0,CFG.bulletSpeed,1,1],['#81878b',48,CFG.bulletSpeed,1,1],['#70b6ce',64,CFG.rocketSpeed,0,1],['#638345',0,CFG.rocketSpeed,2,2],['#895b9d',80,CFG.bulletSpeed,1,5],['#c6a33d',65,CFG.bulletSpeed,1,2],['#a74739',75,210,3,3],['#e3ded1',68,CFG.bulletSpeed,1,2],['#343434',92,CFG.rocketSpeed,2,4]];
 types.push(['#91518f',62,190,1,4], ['#cd5835',36,365,0,1], ['#c28831',78,160,1,2],
   ['#51606b',38,210,1,2], ['#822a24',52,200,1,6]);
 types.push(...reinforcements);
 function tank(x,y,k){let [color,speed,bullet,bounce,max]=k<0?['#397bb5',CFG.playerSpeed,CFG.bulletSpeed,1,5]:types[k];return{x,y,k,color,speed,bullet,bounce,max,a:0,t:0,alive:true,cool:2+Math.random()*2,phase:Math.random()*6.28,flash:0}}
-function blocked(x,y,r,shot=false){return x-r<12||x+r>788||y-r<12||y+r>488||walls.some(w=>!w.open&&(!shot||w.kind!=='hole')&&Math.hypot(x-clamp(x,w.x,w.x+w.w),y-clamp(y,w.y,w.y+w.h))<r)}
+function blocked(x,y,r,shot=false){
+  if(x-r<12||x+r>788||y-r<12||y+r>488)return true;
+  for(const w of walls){
+    if(w.open||(shot&&w.kind==='hole')||x+r<w.x||x-r>w.x+w.w||y+r<w.y||y-r>w.y+w.h)continue;
+    if(Math.hypot(x-clamp(x,w.x,w.x+w.w),y-clamp(y,w.y,w.y+w.h))<r)return true;
+  }
+  return false;
+}
 let player = 0;
 try { player = localStorage.getItem('tanksPlayer') === '1' ? 1 : 0; } catch {}
 let playMode='campaign',wave=1,points=0;
 const rewardsEnabled=()=>mode==='solo'&&playMode==='campaign';
+// Keep entitlement and earned currency independent from the compressed stage ID.
+function accessRank(s){return Math.max(s.legacy||0,sourceIds[s.best-1]||0)}
 function normalizeSolo(data) {
   const valid = (value, min, max, fallback) =>
     Number.isInteger(value) && value >= min && value <= max ? value : fallback;
   const best = valid(data?.best, 0, CFG.totalStages, 0);
+  const legacy=valid(data?.legacy,0,300,0);
+  const rank=accessRank({best,legacy});
   return {
+    legacy,
     stage: valid(data?.stage, 1, CFG.totalStages, 1),
     lives: valid(data?.lives, 1, CFG.maxLives, CFG.initialLives),
     best,
     gemSeen: [...new Set(Array.isArray(data?.gemSeen) ? data.gemSeen.filter(n=>gems.index(n)>=0)
       : gems.specs.filter(s=>Array.isArray(data?.seen)&&data.seen.includes(13)&&s.stage<=best).map(s=>s.stage))],
     seen: Array.isArray(data?.seen)?[...new Set(data.seen.filter(k=>Number.isInteger(k)&&k>=0&&k<28))]:[],
-    style: validStyle(data?.style,best),
-    garage: garage.normalize(best, data?.garage),
+    style: validStyle(data?.style,rank),
+    garage: garage.normalize(best>=24||legacy>=24?earnedPT({best,legacy}):0, data?.garage),
   };
 }
 // Never let a rollback client write the new garage format or the immutable snapshot.
-function soloKey(slot) { return 'tanksSolo.v250.player' + slot; }
+function soloKey(slot) { return 'tanksSolo.v260.player' + slot; }
 function prepareSolo(slot) {
   const key=soloKey(slot);
   const current=localStorage.getItem(key);
   if(current!==null)return normalizeSolo(JSON.parse(current));
-  for(const version of ['240','230','220']){
+  for(const version of ['250','240','230','220']){
     const prefix=version!=='220'?'tanksSolo.v'+version+'.player':'tanksSolo.player';
     const old=localStorage.getItem(prefix+slot);
     if(old===null)continue;
     const backup='tanksSolo.backup.v'+version+'.player'+slot;
     if(localStorage.getItem(backup)===null)localStorage.setItem(backup,old);
-    // Total PT is best. Removing only the old parts refunds exactly their paid cost.
+    // Snapshot each source before translating its progress and purchase history.
     const legacy=JSON.parse(old);
-    if(legacy?.garage)legacy.garage.levels=[];
-    const migrated=normalizeSolo(legacy);
-    if(migrated.best===200)migrated.stage=201;
-    if(version!=='240'&&migrated.best===100&&migrated.stage===1)migrated.stage=101;
+    const cap={250:300,240:200,230:100,220:100}[version];
+    const earned=Number.isInteger(legacy?.best)&&legacy.best>=0&&legacy.best<=cap?legacy.best:0;
+    let currentStage=Number.isInteger(legacy?.stage)&&legacy.stage>=1&&legacy.stage<=cap?legacy.stage:1;
+    if(version!=='250'){
+      if(legacy?.garage)legacy.garage.flat=legacy.garage.levels;
+      if(earned===cap&&currentStage===1)currentStage=cap+1;
+    }
+    const gemsSeen=Array.isArray(legacy?.gemSeen)?legacy.gemSeen.filter(n=>Number.isInteger(n)&&n>=125&&n<=300&&n%25===0).map(n=>n-100):undefined;
+    const migrated=normalizeSolo({...legacy,legacy:earned,stage:legacyStage(currentStage),
+      best:legacyBest(earned),gemSeen:gemsSeen});
     localStorage.setItem(key,JSON.stringify(migrated));
     return migrated;
   }
@@ -529,10 +560,11 @@ function saveSolo(nextStage, nextLives, completed = 0) {
   const progress = loadSolo();
   const saved=writeSolo({...progress, stage:nextStage, lives:nextLives, best:Math.max(progress.best, completed)});
   if(saved)points=garage.available(loadSolo());
-  return saved && completed>progress.best;
+  return saved && completed>progress.best ?
+    Math.max(0,budgetAt(completed)-earnedPT(progress)) : 0;
 }
 function refreshGarageButton() {
-  $('garage-open').hidden = !rewardsEnabled() || running || !garage.unlocked(loadSolo());
+  $('garage-open').hidden = !rewardsEnabled() || running;
 }
 function canRespec(){
   return !saveWarning && !running && !lockedIn && (mode==='solo'||preparing);
@@ -551,7 +583,7 @@ $('respec').onclick=()=>{
     const next=loadSolo();
     if(JSON.stringify(next)!==before)return renderGarage();
     // No credit counter: zero levels release their exact cost in one save.
-    next.garage.levels.fill(0);
+    next.garage.levels.fill(0);delete next.garage.flat;
     if(writeSolo(next)){
       points=garage.available(next);hud();
       if(preparing)renderPreparation();
@@ -561,7 +593,15 @@ $('respec').onclick=()=>{
   };
   $('refund').showModal();
 };
+function selectGroup(id){
+  $('garage-list').dataset.active=id;
+  for(const tab of ['part','shell'])$(tab).setAttribute('aria-pressed',String(tab===id));
+  $('respec').hidden=id!=='part';
+}
+for(const id of ['part','shell'])$(id).onclick=()=>selectGroup(id);
 function renderGarage() {
+  selectGroup($('garage-list').dataset.active||'part');
+  $('unlock-note').textContent=garage.unlocked(loadSolo())?'初クリア 1〜50面 3 PT ／ 51〜200面 1 PT ・ 弾種は返還対象外':'24面クリアで性能強化と弾種購入を解放。外装は今すぐ試着できます。';
   $('respec').disabled=!canRespec()||!garage.refund(loadSolo().garage);
   garage.render($('garage-list'), $('garage-balance'), loadSolo(), (action, id) => {
     const progress = loadSolo();
@@ -574,7 +614,7 @@ function renderGarage() {
   });
 }
 $('garage-open').onclick = () => {
-  if (!rewardsEnabled() || running || !garage.unlocked(loadSolo())) return;
+  if (!rewardsEnabled() || running) return;
   renderGarage();
   $('garage-dialog').showModal();
   $('garage-dialog').scrollTop=0;
@@ -584,13 +624,16 @@ function renderSoloTitle() {
   points=garage.available(progress);
   stage = progress.stage;
   lives = progress.lives;
-  init();
+  if(!p)init();else {
+    Object.assign(p,garage.stats(progress.garage));paint(p,progress.style);hud();
+  }
   refreshGarageButton();
   markChoice($('player'),player);
   $('start').textContent = stage > 1 || lives < CFG.initialLives ? 'ソロを再開' : 'ソロを開始';
   $('subtitle').textContent = 'ミッション ' + stage + ' / 残機 ' + lives +
-    ' / '+points+' PT'+(progress.best<24?'（24面クリアで強化）':'')+
-    (progress.best ? ' / 最高クリア ' + progress.best : '');
+    ' / '+points+' PT'+(!garage.unlocked(progress)?'（24面クリアで強化）':'')+
+    (progress.best ? ' / 最高クリア ' + progress.best : '')+
+    (progress.legacy>budgetAt(progress.best)?' / 受取済み先行分 '+(progress.legacy-budgetAt(progress.best))+' PT':'');
 }
 $('player').onclick = event => {
   const button=event.target.closest('button');
@@ -609,13 +652,13 @@ function init() {
   p = Object.assign(tank(...mission.spawns[0], -1), garage.stats(selected));
   paint(p,profile.style);
   p2 = coOp ? Object.assign(tank(...mission.spawns[1], -1), garage.stats(guestGear??conn?.metadata?.loadout), {color:'#b64c43'}) : null;
-  if(p2)paint(p2,validStyle(conn?.metadata?.style,conn?.metadata?.best??200));
+  if(p2)paint(p2,guestStyle??validStyle(conn?.metadata?.style,conn?.metadata?.best??200));
   walls = mission.walls.map(([x,y,w,h,kind]) => ({x,y,w,h,kind,soft:kind === 'soft'}));
   const placements = coOp ? mission.enemies : mission.enemies.slice(0, -2);
   E = placements.map(([x,y,kind],i) => {
     const enemy = tank(x,y,kind);
     prepareEnemy(enemy);
-    if(stage>=176 && kind<14 && !enemy.boss)enemy.speed*=1.15;
+    if(mission.source>=176 && kind<14 && !enemy.boss)enemy.speed*=1.15;
     if(playMode==="endless")enemy.speed*=1+Math.min(.45,(wave-1)*.025);
     enemy.cool = 2 + mission.delay + i * .48 + Math.random() * .25;
     return enemy;
@@ -724,7 +767,7 @@ function pursuit(e,target){
   while(next.get(waypoint) && clearRoute(e,next.get(waypoint),16))waypoint=next.get(waypoint);
   return Math.atan2(waypoint.y-e.y,waypoint.x-e.x);
 }
-function globalPlayer(){return p}function update(dt){clock+=dt;if(stage>100)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>(b.owner!==e||b.n<e.bounce)&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
+function globalPlayer(){return p}function update(dt){clock+=dt;if(missionMaps[stage-1].dynamic)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>(b.owner!==e||b.n<e.bounce)&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
 if(e.speed && !threat && (!clearRoute(e,p,16) || blocked(e.x+Math.cos(angle)*18,e.y+Math.sin(angle)*18,16)))angle=pursuit(e,p);
 if(e.gem!=null&&gems.tick(e,p,dt))continue;
 if(e.k===10&&e.lock){
@@ -737,7 +780,7 @@ drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p
 for(let b of B){if(b.dead)continue;b.age+=dt;
 if(b.owner?.k===10){advanceSniper(b,dt);continue}
 if((b.owner?.k>=14||b.owner?.gem!=null)&&advanceShot(b,dt))continue;
-let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.5));for(let i=0;i<steps;i++){let nx=b.x+b.vx*dt/steps,ny=b.y+b.vy*dt/steps,hx=blocked(nx,b.y,3,true),hy=blocked(b.x,ny,3,true);if(hx||hy||blocked(nx,ny,3,true)){playTankSound('ricochet');burst(b.x,b.y,b.shell===2&&b.n>0?'#82ecff':'#eee2bf',b.shell===2?14:6);if(stage>100)chainBlast({x:nx,y:ny},3);if(b.n<=0){b.dead=true;break}b.n--;if(hx||!hy)b.vx=-b.vx;if(hy)b.vy=-b.vy;nx=b.x+b.vx*dt/steps;ny=b.y+b.vy*dt/steps;if(blocked(nx,ny,3,true)){nx=b.x;ny=b.y}}b.x=nx;b.y=ny;for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&(!b.pierced||b.hit!==E.indexOf(t))&&(t!==b.owner||b.age>.12)&&dist(b,t)<17){if(b.shell===4){b.x=t.x;b.y=t.y}if(b.shell!==4)kill(t,b);if(b.reflected){b.reflected=false;break}if(b.shell===3&&!b.pierced){b.pierced=true;b.hit=E.indexOf(t);continue}b.dead=true;break}if(b.dead)break;for(let o of B)if(o!==b&&!o.dead&&o.owner?.k!==10&&dist(b,o)<7){b.dead=o.dead=true;burst(b.x,b.y,'#fff0c4');break}if(b.dead)break}b.sm+=dt;if(!b.dead&&b.sm>.035){b.sm=0;smoke(b)}if(b.age>20)b.dead=true}
+let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.5));for(let i=0;i<steps;i++){let nx=b.x+b.vx*dt/steps,ny=b.y+b.vy*dt/steps,hx=blocked(nx,b.y,3,true),hy=blocked(b.x,ny,3,true);if(hx||hy||blocked(nx,ny,3,true)){playTankSound('ricochet');burst(b.x,b.y,b.shell===2&&b.n>0?'#82ecff':'#eee2bf',b.shell===2?14:6);if(missionMaps[stage-1].dynamic)chainBlast({x:nx,y:ny},3);if(b.n<=0){b.dead=true;break}b.n--;if(hx||!hy)b.vx=-b.vx;if(hy)b.vy=-b.vy;nx=b.x+b.vx*dt/steps;ny=b.y+b.vy*dt/steps;if(blocked(nx,ny,3,true)){nx=b.x;ny=b.y}}b.x=nx;b.y=ny;for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&(!b.pierced||b.hit!==E.indexOf(t))&&(t!==b.owner||b.age>.12)&&dist(b,t)<17){if(b.shell===4){b.x=t.x;b.y=t.y}if(b.shell!==4)kill(t,b);if(b.reflected){b.reflected=false;break}if(b.shell===3&&!b.pierced){b.pierced=true;b.hit=E.indexOf(t);continue}b.dead=true;break}if(b.dead)break;for(let o of B)if(o!==b&&!o.dead&&o.owner?.k!==10&&dist(b,o)<7){b.dead=o.dead=true;burst(b.x,b.y,'#fff0c4');break}if(b.dead)break}b.sm+=dt;if(!b.dead&&b.sm>.035){b.sm=0;smoke(b)}if(b.age>20)b.dead=true}
 for(let m of M){m.time-=dt;for(let b of B)if(!b.dead&&b.owner?.k!==10&&dist(b,m)<12){m.time=0;b.dead=true}}let again=true;while(again){again=false;for(let m of M)if(m.time<=0&&!m.exploded){again=true;m.exploded=true;
 if(m.chain)walls=walls.filter(w=>!(w.kind==='chain'&&w.x+25===m.x&&w.y+25===m.y));
 const radius=m.radius??CFG.mineRadius;playTankSound('blast');burst(m.x,m.y,'#f0a03a',45);for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&dist(t,m)<radius)kill(t,{blast:true,owner:m.owner});for(let n of M)if(!n.chain&&dist(m,n)<radius)n.time=0;breach(m,radius);chainBlast(m,radius)}}
@@ -766,14 +809,15 @@ function clearMission() {
   }
   const finalMission = stage === CFG.totalStages;
   const earned=saveSolo(finalMission ? 1 : stage + 1, finalMission ? CFG.initialLives : lives, stage);
-  if(earned){
+  if(rewardsEnabled()){
     hud();
+    $('reward').textContent='+'+(earned||0)+' PT';
     $('reward').hidden=false;
     clearTimeout(rewardTimer);
     rewardTimer=setTimeout(()=>$('reward').hidden=true,1800);
   }
   if (finalMission) {
-    show('ALL MISSIONS CLEAR', '全300ステージ制覇！', 'RESTART', () => {
+    show('ALL MISSIONS CLEAR', '全200ステージ制覇！', 'RESTART', () => {
       stage = 1;
       lives = CFG.initialLives;
       begin();
@@ -895,7 +939,7 @@ function draw(dt, now){
   g.setTransform(1,0,0,1,26,26);
   g.drawImage(board,-26,-26);
   drawTreads(now);
-  terrain(g,walls);if(stage>100)for(const w of walls)specialWall(w);drawSmoke(dt);for(let s of P){s.life-=dt;s.r+=dt*s.grow;s.x+=s.vx*dt;s.y+=s.vy*dt;g.globalAlpha=clamp(s.life/s.max,0,1)*.7;g.fillStyle=s.color;g.beginPath();g.arc(s.x,s.y,s.r,0,7);if(s.ring){g.strokeStyle=s.color;g.lineWidth=3;g.stroke()}else g.fill()}P=P.filter(s=>s.life>0);g.globalAlpha=1;for(let m of M){g.save();g.translate(m.x,m.y);g.fillStyle='#0004';g.beginPath();g.ellipse(3,4,12,9,0,0,7);g.fill();g.fillStyle='#454638';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.strokeStyle='#292b24';g.lineWidth=2;g.stroke();g.fillStyle='#85836a';g.beginPath();g.arc(0,-1,8,0,7);g.fill();g.strokeStyle='#b1a88b';g.lineWidth=1;g.stroke();for(let i=0;i<4;i++){let a=i*Math.PI/2;g.fillStyle='#454638';g.fillRect(Math.cos(a)*6-1,Math.sin(a)*6-1,2,2)}g.fillStyle=Math.sin(m.time*(m.time<1?25:10))>0?'#f4b34e':'#85532e';g.beginPath();g.arc(0,-1,3,0,7);g.fill();g.restore()}for(let t of [p,...(p2?[p2]:[]),...E])drawTank(t);
+  terrain(g,walls);if(missionMaps[stage-1].dynamic)for(const w of walls)specialWall(w);drawSmoke(dt);for(let s of P){s.life-=dt;s.r+=dt*s.grow;s.x+=s.vx*dt;s.y+=s.vy*dt;g.globalAlpha=clamp(s.life/s.max,0,1)*.7;g.fillStyle=s.color;g.beginPath();g.arc(s.x,s.y,s.r,0,7);if(s.ring){g.strokeStyle=s.color;g.lineWidth=3;g.stroke()}else g.fill()}P=P.filter(s=>s.life>0);g.globalAlpha=1;for(let m of M){g.save();g.translate(m.x,m.y);g.fillStyle='#0004';g.beginPath();g.ellipse(3,4,12,9,0,0,7);g.fill();g.fillStyle='#454638';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.strokeStyle='#292b24';g.lineWidth=2;g.stroke();g.fillStyle='#85836a';g.beginPath();g.arc(0,-1,8,0,7);g.fill();g.strokeStyle='#b1a88b';g.lineWidth=1;g.stroke();for(let i=0;i<4;i++){let a=i*Math.PI/2;g.fillStyle='#454638';g.fillRect(Math.cos(a)*6-1,Math.sin(a)*6-1,2,2)}g.fillStyle=Math.sin(m.time*(m.time<1?25:10))>0?'#f4b34e':'#85532e';g.beginPath();g.arc(0,-1,3,0,7);g.fill();g.restore()}for(let t of [p,...(p2?[p2]:[]),...E])drawTank(t);
   gems.fx(g,dt);
   for(const b of B)if(!b.invisible)projectileTrail(b);
   for(const b of B)if(!b.invisible)projectile(b);
@@ -910,8 +954,8 @@ function status(h,msg){$('extras').hidden=true;resetControls();screenState=null;
 function fail(msg){closePreparation();status('通信終了',msg);if(peer)peer.destroy();conn=null;mode='solo'}
 function setup(cn){conn=cn;cn.on('open',()=>{if(conn!==cn)return;if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.initialLives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(conn!==cn||!d||typeof d!=='object')return;if(handlePreparation(d))return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>conn===cn&&fail('相手との接続が切れました'));cn.on('error',()=>conn===cn&&fail('通信エラー'))}
 function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>peer===x&&fail('接続エラー: '+e.type));return x}
-function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v250-'+code);if(!peer)return;peer.on('open',()=>status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(conn){cn.on('open',()=>cn.close());return}setup(cn)})}
-function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v250-'+code,{reliable:true,metadata:{best:loadSolo().best,style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
+function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v260-'+code);if(!peer)return;const session=peer;peer.on('open',()=>peer===session&&status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(peer!==session||conn){cn.on('open',()=>cn.close());return}setup(cn)})}
+function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();const session=peer;if(peer)peer.on('open',()=>peer===session&&setup(peer.connect('tanks-v260-'+code,{reliable:true,metadata:{best:accessRank(loadSolo()),style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
 
 const stick = {x: 85, y: 415, r: 60};
 const stickPad = $('stick-pad');
@@ -1172,7 +1216,7 @@ window.addEventListener('resize',()=>{measureView();resetControls()});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetControls();
 });
-window.addEventListener('keydown',e=>{if(preparing||$('codex').open||inputBlocked())return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>location.reload();gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();renderSoloTitle();function loop(now) {
+window.addEventListener('keydown',e=>{if(preparing||$('codex').open||inputBlocked())return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>returnTitle();gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();renderSoloTitle();let lastScene=0;function loop(now) {
   const dt = Math.min(.025, (now - last) / 1000 || .016);
   last = now;
   const active = running && (mode !== 'solo' || !inputBlocked());
@@ -1190,8 +1234,9 @@ window.addEventListener('keydown',e=>{if(preparing||$('codex').open||inputBlocke
     netTick = now;
     sendState();
   }
-  draw(dt, now);
-  drawStick();
+  if(running||screenState||gems.count||lastScene!==stage){
+    draw(dt, now);drawStick();lastScene=stage;
+  }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

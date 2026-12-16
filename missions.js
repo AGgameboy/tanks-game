@@ -405,7 +405,7 @@ const arenas = [
   '.............../.....w........./.....w...ws...b/.....ww.f..w.../.......oo..e.../...w...w.ww..a./BA.g.oo....w.../...w.w...xx..../...........c..d DM4B14', // 300
 ];
 
-const missionMaps = arenas.map((layout,index) => {
+const originalMaps = arenas.map((layout,index) => {
   const [grid, roster] = layout.split(' ');
   const walls = [], spawns = [], enemies = [];
   grid.split('/').forEach((row,j) => [...row].forEach((cell,i) => {
@@ -419,4 +419,91 @@ const missionMaps = arenas.map((layout,index) => {
     }
   }));
   return {walls,spawns,enemies,delay:index>=200 ? (index<250?1.25:.95) : index<46 ? 1.15 : index<70 ? .75 : index<100 ? .5 : index<150 ? .85 : index<175 ? .65 : .4};
+});
+
+// Ascending source IDs keep the unlock frontier monotone when migrating a save.
+const firstSources=[1,3,6,8,11,15,19,22,27,31,35,41,47,54,58,64,71,78,85,91,99,105,113,124,125];
+const sourceIds=[...firstSources,...Array.from({length:175},(_,i)=>126+i)];
+const legacyBest=n=>sourceIds.filter(id=>id<=n).length;
+const legacyStage=n=>Math.min(200,legacyBest(n-1)+1);
+const budgetAt=n=>n+2*Math.min(50,n);
+// Do not credit the compressed prologue merely for loading an old save.
+function earnedPT({best,legacy=0}){
+  return legacy&&best<=legacyBest(legacy)?legacy:Math.max(legacy,budgetAt(best));
+}
+const tactics={
+  H:'穴越しに射線を通す', F:'地雷でコルク壁を破る', G:'扉が開く間に奥を狙う',
+  S:'移動壁の上を抜ける', C:'連鎖爆発で守備を崩す', X:'扉と破壊壁を順に抜く'
+};
+// type, column, breach row, approach row, lead defender, support (base 36).
+const plans=[
+ 'H6420','F7440','G8530','C7340','H5641','S6430','F8621','G7251',
+ 'C6460','H8362','G6730','S7541','F826A','C5641','H7643','S8352',
+ 'G5434','F754O','C8252','X6530','H842A','S7244','G8652','X5361',
+ 'F635A','G7525','S8462','C5244','H653C','X7432','G836A','F562O',
+ 'C7362','S664C','H8254','X5643','F743A','G625C','S8535','C546A',
+ 'X7254','H863C','S536A','G654O','C752C','X8365','X562A','X674O'
+];
+function tactical(n,base){
+  const [type,col,row,entry,lead]=plans[n<25?n-1:n-2];
+  const x=+col*50,y=+row*50,start=+entry*50;
+  const walls=[],spawns=[[100,start],[50,start]],enemies=[];
+  const put=(cx,cy,k='wood')=>walls.push([cx-25,cy-25,50,50,k]);
+  const aperture={F:'soft',G:'gate',S:'slide',C:'chain',H:'hole',X:'gate'}[type];
+  for(let j=50;j<=450;j+=50){
+    if(type==='S'&&j===y+50)continue;
+    const widePit=type==='H'&&n>1&&Math.abs(j-y)===50;
+    const alternate=type==='H'&&n>1&&j===(y<=250?450:50);
+    put(x,j,j===y?aperture:widePit?'hole':alternate?'soft':'wood');
+  }
+  if(type==='S')put(x+50,y+50);
+  if(type==='C'){put(x+50,y,'chain');put(x+50,y-50,'soft')}
+  if(type==='X'){
+    for(let j=50;j<=450;j+=50)put(x+150,j,j===y?'soft':'wood');
+  }
+  const targetX=type==='C'?x+100:type==='X'?x+250:n===21?550:650;
+  enemies.push([targetX,y,parseInt(lead,36)]);
+  const flank=y>=250?100:400;
+  if(n>=12&&n%3!==0)enemies.push([700,flank,base.enemies[0][2]%9]);
+  if(n>=32&&n%2===0)enemies.push([600,flank===100?150:350,n%4?1:2]);
+  enemies.push([750,50,1],[750,450,2]);
+  // Preserve flank cover from the source without obstructing either deployment or breach.
+  for(const [a,b,,,k] of base.walls){
+    const cx=a+25,cy=b+25;
+    if(!['wood','hole','soft'].includes(k)||Math.abs(cy-y)<100||cx<150||cx>=700||
+      (cx>=x-50&&cx<=x+(type==='X'?200:100))||enemies.some(([u,v])=>u===cx&&v===cy))continue;
+    put(cx,cy,k);
+  }
+  if(type==='H'&&n>5)put(x-50,y+(y<250?50:-50));
+  // Stagger the approach to selected forts. Keep the firing window and retreat bay clear.
+  if(n>6&&type!=='X'){
+    const side=n%2?1:-1;
+    for(const dy of [100,150,200]){
+      const cy=y+side*dy,cx=x+(type==='C'?150:50);
+      if(cy<50||cy>450||walls.some(w=>w[0]===cx-25&&w[1]===cy-25)||
+        enemies.some(([u,v])=>u===cx&&v===cy))continue;
+      put(cx,cy,dy===150&&n%3===0?'hole':'wood');
+    }
+  }
+  const dir=[5,8,11,12,15,19,21,23,27,28,30,31,33,35,39,41,43,45,47,49].includes(n)?-1:1;
+  if(dir<0){
+    for(const t of [...spawns,...enemies])t[0]=800-t[0];
+    for(const w of walls)w[0]=750-w[0];
+  }
+  return {walls,spawns,enemies,delay:base.delay,route:{type,x:dir<0?800-x:x,y,dir}};
+}
+function topaz(base){
+  const walls=[];
+  const add=(x,y,k='wood')=>walls.push([x-25,y-25,50,50,k]);
+  // Offset the central entrance and the final approach. The outer lanes
+  // remain open even when the moving cover blocks the northern route.
+  for(const y of [100,150,300,350,400])add(250,y);
+  for(const y of [300,350,400])add(600,y);
+  add(650,300,'soft');add(500,100,'slide');add(200,400,'hole');add(150,300);
+  return {...base,walls};
+}
+const missionMaps=sourceIds.map((source,i)=>{
+  const base=originalMaps[source-1],n=i+1;
+  const map=n<50&&n!==25?tactical(n,base):n===75?topaz(base):base;
+  return {...map,source,dynamic:source>100||!!map.route};
 });

@@ -1,0 +1,3 @@
+Only allowed differences solo/host [75, 75]
+149 retained maps + crystal/amethyst: initial, delay, wall states, actor stats and 160 ticks match both modes
+48 tactical checks passed: closed/open, slide, pit, chain, mine breach and occupied gate

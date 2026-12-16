@@ -11,18 +11,22 @@ const garage = (() => {
     ['多重反射', '反射3回・速度−25', 7], ['貫通', '車両を1台貫通・同時弾数−2', 9],
     ['炸裂', '着弾半径45・自爆あり・反射なし・同時弾数−2', 10]
   ];
-  const unlocked = progress => progress.best >= 24;
+  const unlocked = progress => progress.best >= 24 || progress.legacy >= 24;
   const spent = (base,n) => base*n*(n+1)/2;
-  // The high-water mark is the reward ledger. Legacy purchases are fully refunded.
+  // Direct 2.4 imports retain their original flat-price receipts. Only subsequent
+  // levels use the progressive tariff, and resetting removes the receipts too.
+  const receipt=(cost,n,old)=>spent(cost,n)-spent(cost,old)+cost*old;
   function normalize(best, raw) {
     const state = {version:2, levels:parts.map(()=>0), shells:[0], active:0};
     if (raw?.version !== 2 || best < 24) return state;
     let budget = best;
     parts.forEach(([,cost,max],i) => {
       const value = raw.levels?.[i];
-      if (Number.isInteger(value) && value>0 && value<=max && spent(cost,value)<=budget) {
+      const old=Number.isInteger(raw.flat?.[i])&&raw.flat[i]>0&&raw.flat[i]<=value?raw.flat[i]:0;
+      if (Number.isInteger(value) && value>0 && value<=max && receipt(cost,value,old)<=budget) {
         state.levels[i] = value;
-        budget -= spent(cost,value);
+        if(old)(state.flat??=parts.map(()=>0))[i]=old;
+        budget -= receipt(cost,value,old);
       }
     });
     shells.forEach(([, ,cost],i) => {
@@ -35,10 +39,10 @@ const garage = (() => {
     return state;
   }
   function refund(g) {
-    return g.levels.reduce((sum,v,i)=>sum+spent(parts[i][1],v),0);
+    return g.levels.reduce((sum,v,i)=>sum+receipt(parts[i][1],v,g.flat?.[i]||0),0);
   }
-  function available({best,garage:g}) {
-    return best - refund(g)
+  function available({best,legacy=0,garage:g}) {
+    return earnedPT({best,legacy}) - refund(g)
       - g.shells.reduce((sum,i)=>sum+shells[i][2],0);
   }
   function upgradeOffer(progress,i) {
@@ -79,7 +83,7 @@ const garage = (() => {
       b.textContent=button;
       b.disabled=disabled;
       b.onclick=()=>act(action,i);
-      section.append(label+' ',b);
+      section.dataset.group=action;section.append(label+' ',b);
       list.append(section);
     }
     parts.forEach(([label,,max],i)=>{
@@ -104,7 +108,7 @@ const garage = (() => {
     shells.forEach(([name,desc,cost],i)=>{
       const owned=g.shells.includes(i);
       row(name+' ｜ '+desc,g.active===i?'装備中':owned?'装備':'購入・装備 '+cost+' PT',
-        g.active===i||(!owned&&coins<cost),'shell',i);
+        !unlocked(progress)||g.active===i||(!owned&&coins<cost),'shell',i);
     });
   }
   return {parts,shells,normalize,refund,available,unlocked,change,stats,render,loadout:progress=>progress.garage};

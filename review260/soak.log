@@ -1,0 +1,6 @@
+TANKS 2.5.0 10 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 346, 29], 73] after GC {'usedSize': 2091428, 'totalSize': 3145728, 'embedderHeapUsedSize': 1100160, 'backingStorageSize': 158798}
+TANKS 2.5.0 300 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 387, 29], 73] after GC {'usedSize': 2376848, 'totalSize': 3407872, 'embedderHeapUsedSize': 1073840, 'backingStorageSize': 158807}
+TANKS 2.5.0 600 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 387, 29], 73] after GC {'usedSize': 2458464, 'totalSize': 3407872, 'embedderHeapUsedSize': 1069952, 'backingStorageSize': 158807}
+TANKS 2.6.0 10 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 346, 29], 7] after GC {'usedSize': 2186584, 'totalSize': 3145728, 'embedderHeapUsedSize': 974408, 'backingStorageSize': 165810}
+TANKS 2.6.0 300 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 387, 29], 7] after GC {'usedSize': 2464812, 'totalSize': 3407872, 'embedderHeapUsedSize': 856752, 'backingStorageSize': 165819}
+TANKS 2.6.0 600 sim seconds; peak bullets/mines/fx/shards, created canvases [[4, 6, 387, 29], 7] after GC {'usedSize': 2547252, 'totalSize': 3407872, 'embedderHeapUsedSize': 853528, 'backingStorageSize': 165819}

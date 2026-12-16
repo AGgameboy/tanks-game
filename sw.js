@@ -1,8 +1,9 @@
 const cachePrefix = 'tanks-game-shell-';
-const cacheName = cachePrefix + '250-gem1';
+const cacheName = cachePrefix + '260-r2';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
-const assets = [shell, ...['gem-hit.wav','gem-break.wav','gem.js?v=2.5.0-gem1','art.js?v=2.5.0-gem1', 'audio.js?v=2.5.0-gem1', 'missions.js?v=2.5.0-boss1', 'terrain.js?v=2.5.0', 'expansion.js?v=2.5.0-gem1', 'briefing.js?v=2.5.0-gem1', 'reinforcements.js?v=2.5.0-gem1', 'garage.js?v=2.5.0-boss1', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
+// Cache the canonical directory directly so an index.html redirect is never replayed on navigation.
+const assets = [scope, ...['gem-hit.wav','gem-break.wav','gem.js?v=2.6.0','art.js?v=2.6.0', 'audio.js?v=2.6.0', 'missions.js?v=2.6.0', 'terrain.js?v=2.6.0', 'expansion.js?v=2.6.0', 'briefing.js?v=2.6.0', 'reinforcements.js?v=2.6.0', 'garage.js?v=2.6.0', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
   .map(path => new URL(path, scope).href)];
 
 self.addEventListener('install', event => {
@@ -35,7 +36,7 @@ self.addEventListener('fetch', event => {
       } catch {
         // Use the offline game shell after the first successful visit.
       }
-      return (await (await caches.open(cacheName)).match(shell)) || Response.error();
+      return (await (await caches.open(cacheName)).match(scope)) || Response.error();
     })());
   } else if (assets.includes(request.url)) {
     event.respondWith((async () => (await (await caches.open(cacheName)).match(request)) || fetch(request))());
