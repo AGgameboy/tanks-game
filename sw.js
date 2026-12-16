@@ -1,9 +1,9 @@
 const cachePrefix = 'tanks-game-shell-';
-const cacheName = cachePrefix + '260-r2';
+const cacheName = cachePrefix + '261-r1';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 // Cache the canonical directory directly so an index.html redirect is never replayed on navigation.
-const assets = [scope, ...['gem-hit.wav','gem-break.wav','gem.js?v=2.6.0','art.js?v=2.6.0', 'audio.js?v=2.6.0', 'missions.js?v=2.6.0', 'terrain.js?v=2.6.0', 'expansion.js?v=2.6.0', 'briefing.js?v=2.6.0', 'reinforcements.js?v=2.6.0', 'garage.js?v=2.6.0', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
+const assets = [scope, ...['gem-hit.wav','gem-break.wav','gem.js?v=2.6.1','art.js?v=2.6.1', 'audio.js?v=2.6.1', 'missions.js?v=2.6.1', 'terrain.js?v=2.6.1', 'expansion.js?v=2.6.1', 'briefing.js?v=2.6.1', 'reinforcements.js?v=2.6.1', 'garage.js?v=2.6.1', 'manifest.webmanifest', 'icons/tank-192.png', 'icons/tank-512.png']
   .map(path => new URL(path, scope).href)];
 
 self.addEventListener('install', event => {
