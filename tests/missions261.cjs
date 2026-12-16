@@ -28,6 +28,7 @@ for(const [index,{walls,spawns,enemies}] of maps.entries()){
   assert.equal(seen.size+walls.length,135,label);
   tiles+=seen.size;
   assert(spawns.length===2 && enemies.length>=3,label);
+  assert(spawns.every(([x])=>x>=50 && x<=200),label+" must start in columns 1–4");
   for(const [x,y] of [...spawns,...enemies])assert(seen.delete([x,y].join()),label);
   for(const [,,k] of enemies)assert(Number.isInteger(k)&&k>=0&&k<=27,label);
 }

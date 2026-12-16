@@ -1,5 +1,5 @@
 const cachePrefix = 'tanks-game-shell-';
-const cacheName = cachePrefix + '261-r1';
+const cacheName = cachePrefix + '261-r2';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 // Cache the canonical directory directly so an index.html redirect is never replayed on navigation.
