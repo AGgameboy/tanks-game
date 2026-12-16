@@ -1,0 +1,103 @@
+briefing250 0
+turn250 0
+refund250 0
+projectiles241 0
+enemies250 0
+commanders250 0
+gemReview 0
+coop240 0
+touch250 0
+title217 0
+lanes217 0
+picker250 0
+balance 0
+prices250 0
+tests/briefing250.py
+400 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
+tests/turn250.py
+short landscape settings scroll OK
+release after flip did not deploy
+viewport {'width': 844, 'height': 390} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 356} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 325} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 291} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 280} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 246} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 390} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 356} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 390} field {'x': 175.15625, 'y': 30, 'width': 621.84375, 'height': 339} aim error 0.0 scroll [0, 0]
+two-finger spread cancelled, scale 1, zero shots
+edge swipes, internal scrolling, two fingers, cancellation, taps and hold OK
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 300, 3.991499999999995, 102.93546993502363, 100, 1, 1]
+portrait start with unsupported lock OK
+180-degree event, rejected orientation lock and manual resume OK
+release after flip did not deploy
+viewport {'width': 1024, 'height': 768} field {'x': 4, 'y': 67.875, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 703} field {'x': 4, 'y': 35.375, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 658} field {'x': 30.578125, 'y': 30.09375, 'width': 962.828125, 'height': 623.796875} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 768} field {'x': 4, 'y': 67.875, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 768} field {'x': 47, 'y': 87.234375, 'width': 930, 'height': 602.53125} aim error 0.0 scroll [0, 0]
+two-finger spread cancelled, scale 1, zero shots
+edge swipes, internal scrolling, two fingers, cancellation, taps and hold OK
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 300, 4.249799999999997, 102.5599389712293, 100, 1, 1]
+portrait start with unsupported lock OK
+180-degree event, rejected orientation lock and manual resume OK
+tests/refund250.py
+Slot 0 refund, cancel, lock, repeated purchases, reload, restoration OK
+Slot 1 refund, cancel, lock, repeated purchases, reload, restoration OK
+Write failure leaves both saves intact
+tests/projectiles241.py
+RGBA body and shadow vs 2.3.0: {'cases': 224, 'differences': 0}
+630 ticks: identical RNG counts and non-particle host packets. State SHA256 0ce96603ea7b78d845ccea7f5a81a8adc7c0a5d9db8de3e58b7b4344e4e98a3a
+Peak JSON characters including visual particles (2.4.0 / 2.6.0): 7549 7469
+Flight and wall contact: 5 shells + ordinary and fast enemy shots PASS
+Guest smoke follows velocity, one sample per snapshot PASS
+tests/enemies250.py
+152 twin shot, time, separation, survivors: ['TANKS 2.4.1', [[7.400000000000038, 4.584474871330471]], 0] ['TANKS 2.6.0', [[7.400000000000038, 14.548371616353345]], 2]
+640 configurations: shot speed, reload, actual fire ticks, simultaneous shots, bounces match 2.4.1
+28 attacks and rear damage, armor, weak points and special counters OK
+tests/commanders250.py
+{'stage': 25, 'lossRetryRewards': True, 'forms': [0], 'idleWins': 0}
+{'stage': 50, 'lossRetryRewards': True, 'forms': [1], 'idleWins': 0}
+{'stage': 75, 'lossRetryRewards': True, 'forms': [2], 'idleWins': 0}
+{'stage': 100, 'lossRetryRewards': True, 'forms': [3], 'idleWins': 0}
+{'stage': 125, 'lossRetryRewards': True, 'forms': [4], 'idleWins': 0}
+{'stage': 150, 'lossRetryRewards': True, 'forms': [5], 'idleWins': 0}
+{'stage': 175, 'lossRetryRewards': True, 'forms': [6], 'idleWins': 0}
+{'stage': 200, 'lossRetryRewards': True, 'forms': [7, 8, 9], 'idleWins': 0}
+tests/gemReview.py
+10 approved pairs pixel-identical, 8 legacy records, 10 guide icons, prep, battle, hit and break OK
+tests/coop240.py
+Both partner rotations: neutral guest input, local release, no shared pause OK
+25 host/guest HP, warning angle, impact, lives and ready lock OK
+50 host/guest HP, warning angle, impact, lives and ready lock OK
+75 host/guest HP, warning angle, impact, lives and ready lock OK
+100 host/guest HP, warning angle, impact, lives and ready lock OK
+125 host/guest HP, warning angle, impact, lives and ready lock OK
+150 host/guest HP, warning angle, impact, lives and ready lock OK
+175 host/guest HP, warning angle, impact, lives and ready lock OK
+200 host/guest HP, warning angle, impact, lives and ready lock OK
+Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK
+tests/touch250.py
+568 320 [0, 0, 274, 6]
+667 375 [0, 0, 307.625, 6]
+812 375 [0, 0, 333.25, 6]
+390 844 [0, 0, 711.5, 6]
+844 390 [0, 0, 345.453125, 6]
+Landscape, portrait, direct shell taps, drag, stick release/cancel OK
+tests/title217.py
+844 ['prep-title', '', '再挑戦 117', '× 3', 'STAGE 117', 117, 3]
+844 9 exits, drift 0/8/11/13, keyboard, stale events, campaign/replay/endless/host/guest, both slots OK
+1024 ['prep-title', '', '再挑戦 117', '× 3', 'STAGE 117', 117, 3]
+1024 9 exits, drift 0/8/11/13, keyboard, stale events, campaign/replay/endless/host/guest, both slots OK
+tests/lanes217.py
+11 blocked lanes resumed, K18 induced hit, late friendly hit, mortar retry/damage, two safe spread lanes OK
+tests/picker250.py
+844 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+844 long press, drag, cancel, turn, resize, scroll, back OK
+844 stage 200, manual replay, sensitivity and independent saves OK
+1024 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+1024 long press, drag, cancel, turn, resize, scroll, back OK
+1024 stage 200, manual replay, sensitivity and independent saves OK
+1280 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+Desktop pointer, Enter, Space, Escape and focus OK
+1280 stage 200, manual replay, sensitivity and independent saves OK
+tests/prices250.py
+76 price boundaries including MAX passed
+iPhone 13 landscape emulation: 2.6.0 title, preparation, 4 / 16 PT rejection and persisted balance passed

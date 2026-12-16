@@ -1,0 +1,9 @@
+250-gem1 offline boot OK
+260-r2 offline boot OK
+v250 slots [[16, 24, 124, 97, 3, []], [75, 200, 300, 273, 4, [25, 75, 200]]]
+prepaid [[25, 0, 97], [41, 0, 97], [42, 2, 99], [42, 0, 99], [43, 3, 102]]
+250-gem1 offline boot OK
+260-r2 offline boot OK
+Restored v250 raw, v240 unchanged, v260 retained byte for byte
+Direct v240 import both slots, paid 12 refunded once, shell preserved
+{'sum': 300, 'points': 300, 'transitions': 'OK'}

@@ -30,7 +30,7 @@ const guideData=[
   ['妨害','近距離の射線内で装填時間が一時1.5倍','距離を取り遮蔽を使う'],
   ['修復','近い味方を1段階回復・最大2回','先に撃破する']
 ];
-let preparing=false,lockedIn=false,guestReady=false,guestGear=null,roundId=0;
+let preparing=false,lockedIn=false,guestReady=false,guestGear=null,roundId=0,guestStyle=null;
 function registerEncounter(){
   const profile=loadSolo();
   const next=[...new Set([...profile.seen,...E.map(e=>e.k)])];
@@ -91,7 +91,7 @@ function renderPreparation(){
   $('lineup').replaceChildren(...Array.from(counts,([k,n])=>{
     if(k!==13)return card(k,n+'機');
     const node=card(k,n+'機',true,gems.index(stage));
-    if(stage===300){
+    if(stage===200){
       const canvas=node.firstChild;
       canvas.width=152;canvas.height=152;
       const ctx=canvas.getContext('2d');
@@ -112,14 +112,14 @@ function renderPreparation(){
     button.setAttribute('aria-pressed',String(active));
     button.querySelector('small').textContent=active?'✓ 装備中':owned?'選択可':'未購入';
   });
-  $('upgrade').disabled=lockedIn||!garage.unlocked(profile);
-  $('upgrade').textContent=garage.unlocked(profile)?'自機強化':'自機強化（24面クリアで解放）';
+  $('upgrade').disabled=lockedIn;
+  $('upgrade').textContent=garage.unlocked(profile)?'自機強化':'自機強化・外装';
   $('deploy').disabled=lockedIn;
   $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'BATTLE START':'準備完了';
 }
 function openPreparation(){
   gems.reset();
-  running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;
+  running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;guestStyle=null;
   resetControls();updatePauseButton();renderPreparation();
   if(!$('brief').open){
     $('brief').showModal();
@@ -159,23 +159,32 @@ function handlePreparation(d){
     return true;
   }
   if(d.kind==='ready'&&mode==='host'&&preparing&&d.roundId===roundId&&!guestReady){
-    guestGear=d.gear;guestReady=true;tryDeploy();return true;
+    guestGear=d.gear;guestStyle=validStyle(d.style,d.rank);guestReady=true;tryDeploy();return true;
   }
   return false;
 }
 function leavePreparation(title){
   if(!preparing||running||!$('brief').open)return;
-  closePreparation();
+  returnTitle(title);
+}
+function returnTitle(title='TANKS!'){
+  running=false;
+  if(preparing)closePreparation();
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  gameAudio.pause(false);
+  keys={};gems.reset();resetTankMotion();
   resetControls();
   releaseLandscape();
   // Invalidate late peer callbacks before closing the transport.
   const connection=conn, session=peer;
   conn=peer=null;
   mode='solo';playMode='campaign';wave=1;roundId=0;
-  guestReady=false;guestGear=null;remote={};received=netTick=0;
+  guestReady=false;guestGear=null;guestStyle=null;remote={};received=netTick=0;
   for(const name in tankSounds)tankSounds[name]=heardTankSounds[name]=0;
-  try{connection?.close?.()}catch{}
-  try{session?.destroy?.()}catch{}
+  if(connection||session)setTimeout(()=>{
+    try{connection?.close?.()}catch{}
+    try{session?.destroy?.()}catch{}
+  },0);
   screenState=null;renderLifeRecovery();
   clearTimeout(rewardTimer);$('reward').hidden=true;
   $('heading').textContent=title;
@@ -222,13 +231,13 @@ function installBriefing(){
     touch=null;dragged=false;
   },true);
   $('upgrade').onclick=()=>{
-    if(!preparing||lockedIn||running||!garage.unlocked(loadSolo()))return;
+    if(!preparing||lockedIn||running)return;
     renderGarage();$('garage-dialog').showModal();$('garage-dialog').scrollTop=0;
   };
   $('deploy').onclick=()=>{
     if(!preparing||lockedIn||running)return;
     lockedIn=true;renderPreparation();
-    if(mode==='guest')send({kind:'ready',roundId,gear:garage.loadout(loadSolo())});
+    if(mode==='guest')send({kind:'ready',roundId,gear:garage.loadout(loadSolo()),style:loadSolo().style,rank:accessRank(loadSolo())});
     tryDeploy();
   };
 }

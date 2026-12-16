@@ -122,7 +122,7 @@ function installFitting(){
     for(const section of $('styles').children){
       const i=Number(section.dataset.index);
       const [,name,values]=finishes[i], goal=values[draft[i]][2];
-      if(saved.best<goal)locked.push(name+' '+goal+'面');
+      if(accessRank(saved)<goal)locked.push(name+' '+legacyStage(goal)+'面');
       markChoice(section,draft[i]);
       for(const b of section.querySelectorAll('button')){
         const n=Number(b.value);
@@ -140,6 +140,7 @@ function installFitting(){
     canvas.setAttribute('aria-label',finishes.map(([,name,values],i)=>name+values[draft[i]][1]).join('、'));
   }
   $('customize').onclick=()=>{
+    if(running||lockedIn||!$('garage-dialog').open)return;
     saved=loadSolo();slot=player;draft=saved.style.slice();
     $('styles').replaceChildren();
     for(const i of [4,2,5,3,0,1]){
@@ -150,7 +151,7 @@ function installFitting(){
       group.className='choices';group.setAttribute('role','group');group.setAttribute('aria-label',name);
       values.forEach(([id,label,goal],n)=>{
         const b=document.createElement('button');
-        b.value=n;b.dataset.locked=String(saved.best<goal);
+        b.value=n;b.dataset.locked=String(accessRank(saved)<goal);
         if(key==='color'){
           const swatch=document.createElement('i');swatch.style.background=id;b.append(swatch);
         }
@@ -163,12 +164,12 @@ function installFitting(){
     preview();dialog.showModal();$('styles').scrollTop=0;
   };
   $('equip').onclick=()=>{
-    if(!dialog.open||running||preparing||slot!==player)return;
+    if(!dialog.open||running||lockedIn||slot!==player)return;
     const next=loadSolo();
-    const style=validStyle(draft,next.best);
+    const style=validStyle(draft,accessRank(next));
     if(style.some((v,i)=>v!==draft[i]))return;
     next.style=style;
     if(!writeSolo(next)){$('fit-state').textContent='保存できませんでした';return}
-    saved=next;preview();renderSoloTitle();
+    saved=next;preview();if(preparing)renderPreparation();else if(!screenState)renderSoloTitle();
   };
 }

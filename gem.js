@@ -13,6 +13,7 @@ const specs=[
  {stage:300,name:'ダイヤモンド II',hp:18,kind:'final2',label:'第2形態・機動',gem:['#675e87','#b0a5d6','#e1daf9','#ffffff'],core:'#d1abff'},
  {stage:300,name:'ダイヤモンド III',hp:18,kind:'final3',label:'第3形態・光線',gem:['#8a7560','#c9b990','#fff0d8','#ffffff'],core:'#ffe4ac'}
 ];
+specs.forEach(s=>s.stage-=100);
 const edge='#292824';
 function rect(g,x,y,w,h,c,stroke=edge,r=1){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.1;g.stroke()}}
 function path(g,p){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath()}

@@ -53,9 +53,9 @@ const terrain = (() => {
     return canvas;
   }
   return (g,walls)=>{
-    for(const {x,y,kind,variant,open} of walls){
+    for(const {x,y,kind,variant,open,origin} of walls){
       if(open)continue;
-      const seed=variant ?? 1+((x*3+y*7)/50%4);
+      const seed=variant ?? 1+((x*3+(kind==='slide'?(origin??y):y)*7)/50%4);
       const key=kind+seed;
       if(!tiles.has(key))tiles.set(key,tile(kind,seed));
       g.drawImage(tiles.get(key),x-6,y-6);
