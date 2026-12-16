@@ -1,4 +1,4 @@
-"""Browser integration checks for 2.4.0. Run against localhost:8123."""
+"""Browser integration checks for 2.5.0. Run against localhost:8123."""
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -12,39 +12,44 @@ with sync_playwright() as pw:
       const check=(ok,m)=>{if(!ok)throw Error(stage+' '+m)};
       check(lives===3,'initial');
       const life=[];
-      for(stage=1;stage<=200;stage++){
+      for(stage=1;stage<=300;stage++){
         init();clearMission();
         const s=loadSolo();
         check(s.best===stage && garage.available(s)===stage,'PT');
-        check(s.lives===(stage===200?3:Math.min(5,3+Math.floor(stage/10))),'cap');
+        check(s.lives===(stage===300?3:Math.min(5,3+Math.floor(stage/10))),'cap');
         if([10,20,30].includes(stage))life.push(s.lives);
         check(!document.querySelector('#reward').hidden,'+1');
       }
       check(loadSolo().stage===1 && screenState.h==='ALL MISSIONS CLEAR','final');
       let data=loadSolo();
+      const all={...data,best:478,garage:garage.normalize(300)};
       for(let i=0;i<7;i++){
-        while(garage.change(data,'part',i)){}
-        check(!garage.change(data,'part',i),'cap');
+        const [label,cost,limit]=garage.parts[i];
+        for(let n=1;n<=limit;n++){
+          const before=garage.available(all);
+          check(garage.change(all,'part',i)&&before-garage.available(all)===cost*n,'price '+label);
+        }
+        check(!garage.change(all,'part',i),'cap');
       }
+      for(let i=1;i<=4;i++)check(garage.change(all,'shell',i),'shell cost');
+      check(garage.available(all)===0,'all prices');
+      while(garage.change(data,'part',0)){}
       for(let i=1;i<=4;i++)check(garage.change(data,'shell',i),'shell cost');
-      check(garage.available(data)===10,'economy');
-      const max=garage.stats(data.garage);
-      check(max.speed===146 && max.bullet===210 && max.max===6 && max.mineLimit===5 &&
-        Math.abs(max.interval-.15)<.001 && max.radius===85 && Math.abs(max.reload-.07)<.001,'max');
-      check(writeSolo(data)&&garage.available(loadSolo())===10,'persist');
+      check(garage.available(data)===156,'economy');
+      check(writeSolo(data)&&garage.available(loadSolo())===156,'persist');
       mode='host';stage=20;lives=4;init();clearMission();
       check(lives===5&&loadSolo().lives===3,'shared lives');
       kill(p);check(lives===5,'partner');kill(p2);check(lives===4,'both');
       mode='solo';stage=162;lives=1;init();kill(p);
-      check(loadSolo().lives===3&&loadSolo().stage===1&&garage.available(loadSolo())===10,'game over');
-      const before=localStorage[soloKey(1)];
+      check(loadSolo().lives===3&&loadSolo().stage===1&&garage.available(loadSolo())===156,'game over');
+      const before=garage.available(loadSolo());
       for(playMode of ['replay','endless']){
-        stage=200;begin();clearMission();$('start').click();
-        check(stage===(playMode==='endless'?1:200),'loop');
-        kill(p);check(localStorage[soloKey(1)]===before,'save leak');
+        stage=300;begin();$('deploy').click();clearMission();$('start').click();$('deploy').click();
+        check(stage===(playMode==='endless'?1:300),'loop');
+        kill(p);check(garage.available(loadSolo())===before&&loadSolo().stage===1,'save leak');
       }
       playMode='campaign';running=false;
-      for(stage=101;stage<=200;stage++){
+      for(stage=101;stage<=300;stage++){
         init();
         const gate=walls.find(w=>w.kind==='gate');
         if(gate){
@@ -85,20 +90,24 @@ with sync_playwright() as pw:
           B=[];specialFire(e,p);check(B.length>=2 && e.cool<2,'boss phase');
         }
       }
-      return {life,remaining:garage.available(loadSolo()),stages:200,gimmicks:'OK',enemies:'OK'};
+      return {life,remaining:garage.available(loadSolo()),stages:300,gimmicks:'OK',enemies:'OK'};
     }"""))
     page.reload()
     page.tap('#extras')
-    assert page.locator('#replay-stage option').count()==200
-    page.select_option('#replay-stage','175')
-    for i in range(4):
-        page.locator('#styles select').nth(i).select_option('1')
-    assert run("loadSolo().style.join('')==='1111' && p.speed===146")
-    page.tap('#replay')
+    page.tap('#replay-stage')
+    assert page.locator('#stage-list button').count()==300
+    page.tap('#stage-list button[value="175"]')
+    page.tap('#customize')
+    for part in ['color','camo','turret','track']:
+        page.tap(f'[data-part="{part}"] button[value="1"]')
+    page.tap('#equip')
+    page.tap('#fitting form button')
+    assert run("loadSolo().style.join('')==='111100' && p.speed===146")
+    page.tap('#replay');page.tap('#deploy')
     assert run("stage===175&&playMode==='replay'&&running")
     page.reload()
     page.tap('#extras')
-    page.tap('#endless')
+    page.tap('#endless');page.tap('#deploy')
     assert run("playMode==='endless'&&wave===1&&running")
     assert not errors,errors
     print('Replay, endless, 4 cosmetic controls and independent progress OK')

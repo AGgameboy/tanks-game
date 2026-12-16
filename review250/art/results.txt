@@ -1,0 +1,135 @@
+tests/run250.sh (Chromium)
+300 unique arenas, connected 50px cells: 34975
+Stages 1–200 same as 2.4.1
+tests/prices250.py
+76 price boundaries including MAX passed
+iPhone 13 landscape emulation: 2.5.0 title, preparation, 4 / 16 PT rejection and persisted balance passed
+tests/browser.py
+{'routes': 878, 'maxVisible': 0}
+tests/review.py
+{'soft': 364, 'hole': 440, 'wood': 4330, 'gate': 102, 'chain': 186, 'slide': 103, 'joins': 3632}
+Rewards, reload, 5 shells, mine, state round trip and emulated touch passed
+Offline shell passed (automatic registration on localhost)
+tests/expansion.py
+{'life': [4, 5, 5], 'remaining': 156, 'stages': 300, 'gimmicks': 'OK', 'enemies': 'OK'}
+Replay, endless, 4 cosmetic controls and independent progress OK
+tests/bosses.py
+{'stage': 125, 'attempt': 1, 'seconds': 5.2, 'hp': 4, 'clear': 'MISSION CLEAR'}
+{'stage': 150, 'attempt': 1, 'seconds': 10.225, 'hp': 5, 'clear': 'MISSION CLEAR'}
+{'stage': 175, 'attempt': 1, 'seconds': 3.4, 'hp': 6, 'clear': 'MISSION CLEAR'}
+{'stage': 200, 'attempt': 2, 'seconds': 8.925, 'hp': 7, 'clear': 'MISSION CLEAR'}
+{'stage': 225, 'attempt': 1, 'seconds': 3.525, 'hp': 4, 'clear': 'MISSION CLEAR'}
+{'stage': 250, 'attempt': 1, 'seconds': 8.125, 'hp': 5, 'clear': 'MISSION CLEAR'}
+{'stage': 275, 'attempt': 1, 'seconds': 5.55, 'hp': 6, 'clear': 'MISSION CLEAR'}
+{'stage': 300, 'attempt': 1, 'seconds': 9.05, 'hp': 7, 'clear': 'ALL MISSIONS CLEAR'}
+tests/coop240.py
+Both partner rotations: neutral guest input, local release, no shared pause OK
+225 host/guest HP, warning angle, volley, lives and ready lock OK
+250 host/guest HP, warning angle, volley, lives and ready lock OK
+275 host/guest HP, warning angle, volley, lives and ready lock OK
+300 host/guest HP, warning angle, volley, lives and ready lock OK
+Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK
+tests/rollback.py
+230 cache and offline boot OK
+240 cache and offline boot OK
+230 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+250 cache and offline boot OK
+241 cache and offline boot OK
+250 cache and offline boot OK
+Migration: refunds 8+9, preserved shells, settings, originals, stage 201, idempotent reload OK
+Both slots, snapshot, migration, rollback, raw restore and new progress OK
+tests/screens240.py
+tests/projectiles241.py
+RGBA body and shadow vs 2.3.0: {'cases': 224, 'differences': 0}
+630 ticks: identical RNG counts and non-particle host packets. State SHA256 0ce96603ea7b78d845ccea7f5a81a8adc7c0a5d9db8de3e58b7b4344e4e98a3a
+Peak JSON characters including visual particles (2.4.0 / 2.5.0): 7549 7469
+Flight and wall contact: 5 shells + ordinary and fast enemy shots PASS
+Guest smoke follows velocity, one sample per snapshot PASS
+tests/enemies250.py
+152 twin shot, time, separation, survivors: ['TANKS 2.4.1', [[7.400000000000038, 4.584474871330471]], 0] ['TANKS 2.5.0', [[7.400000000000038, 14.548371616353345]], 2]
+640 configurations: shot speed, reload, actual fire ticks, simultaneous shots, bounces match 2.4.1
+28 attacks and rear damage, armor, weak points and special counters OK
+tests/briefing250.py
+600 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
+tests/touch250.py
+568 320 [0, 0, 274, 6]
+667 375 [0, 0, 307.625, 6]
+812 375 [0, 0, 333.25, 6]
+390 844 [0, 0, 711.5, 6]
+844 390 [0, 0, 345.453125, 6]
+Landscape, portrait, direct shell taps, drag, stick release/cancel OK
+tests/commanders250.py
+{'stage': 225, 'lossRetryRewards': True, 'dodged': 4, 'liveWarning': True}
+{'stage': 250, 'lossRetryRewards': True, 'dodged': 5, 'liveWarning': True}
+{'stage': 275, 'lossRetryRewards': True, 'dodged': 5, 'liveWarning': True}
+{'stage': 300, 'lossRetryRewards': True, 'dodged': 7, 'liveWarning': True}
+tests/refund250.py
+Slot 0 refund, cancel, lock, repeated purchases, reload, restoration OK
+Slot 1 refund, cancel, lock, repeated purchases, reload, restoration OK
+Write failure leaves both saves intact
+tests/turn250.py
+short landscape settings scroll OK
+release after flip did not deploy
+viewport {'width': 844, 'height': 390} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 356} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 325} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 291} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 280} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 246} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 390} field {'x': 132.15625, 'y': 30, 'width': 707.84375, 'height': 356} aim error 0.0 scroll [0, 0]
+viewport {'width': 844, 'height': 390} field {'x': 175.15625, 'y': 30, 'width': 621.84375, 'height': 339} aim error 0.0 scroll [0, 0]
+two-finger spread cancelled, scale 1, zero shots
+edge swipes, internal scrolling, two fingers, cancellation, taps and hold OK
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 200, 3.883199999999997, 102.92961071359643, 250, 1, 1]
+portrait start with unsupported lock OK
+180-degree event, rejected orientation lock and manual resume OK
+release after flip did not deploy
+viewport {'width': 1024, 'height': 768} field {'x': 4, 'y': 67.875, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 703} field {'x': 4, 'y': 35.375, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 658} field {'x': 30.578125, 'y': 30.09375, 'width': 962.828125, 'height': 623.796875} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 768} field {'x': 4, 'y': 67.875, 'width': 1016, 'height': 658.25} aim error 0.0 scroll [0, 0]
+viewport {'width': 1024, 'height': 768} field {'x': 47, 'y': 87.234375, 'width': 930, 'height': 602.53125} aim error 0.0 scroll [0, 0]
+two-finger spread cancelled, scale 1, zero shots
+edge swipes, internal scrolling, two fingers, cancellation, taps and hold OK
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 200, 3.8331999999999926, 102.5599389712293, 250, 1, 1]
+portrait start with unsupported lock OK
+180-degree event, rejected orientation lock and manual resume OK
+tests/picker250.py
+844 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+844 long press, drag, cancel, turn, resize, scroll, back OK
+844 stage 300, manual replay, sensitivity and independent saves OK
+1024 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+1024 long press, drag, cancel, turn, resize, scroll, back OK
+1024 stage 300, manual replay, sensitivity and independent saves OK
+1280 10 openings, heading focus, 0 auto-opens, locks and disabled replay OK
+Desktop pointer, Enter, Space, Escape and focus OK
+1280 stage 300, manual replay, sensitivity and independent saves OK
+tests/art250.py
+{'gates': 14, 'distinctFits': 960, 'full': 28, 'rotated': 28, 'small': 28}
+844 scroll/client [300, 300]
+844 touch, long press, drag, cancel, flip, resize, preview, equip, reload, PT, both slots OK
+1024 scroll/client [360, 360]
+1024 touch, long press, drag, cancel, flip, resize, preview, equip, reload, PT, both slots OK
+300 stage stationary simulation OK
+300 stages cleared by input bot; most attempts: 13
+tests/art250.py with visual cue assertions
+{'effects': 10, 'gates': 14, 'distinctFits': 960, 'full': 28, 'rotated': 28, 'small': 28}
+844 scroll/client [300, 300]
+844 touch, long press, drag, cancel, flip, resize, preview, equip, reload, PT, both slots OK
+1024 scroll/client [360, 360]
+1024 touch, long press, drag, cancel, flip, resize, preview, equip, reload, PT, both slots OK
+tests/art_compare250.py
+old 300 battle, briefing, 28 guide icons, fitting, 28 pairs on wood OK
+new 300 battle, briefing, 28 guide icons, fitting, 28 pairs on wood OK
+Trial HTTPS, cookie-free GET with iPhone Safari UA, matched build
+audio.js?v=2.5.0 HTTP 200, identical
+terrain.js?v=2.5.0 HTTP 200, identical
+missions.js?v=2.5.0-boss1 HTTP 200, identical
+art.js?v=2.5.0-art1 HTTP 200, identical
+reinforcements.js?v=2.5.0-art1 HTTP 200, identical
+briefing.js?v=2.5.0-art1 HTTP 200, identical
+garage.js?v=2.5.0-boss1 HTTP 200, identical
+expansion.js?v=2.5.0-art1 HTTP 200, identical
+sw.js HTTP 200, identical
+/ HTTP 200, identical

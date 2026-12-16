@@ -1,0 +1,56 @@
+300 unique arenas, connected 50px cells: 34975
+Stages 1–200 same as 2.4.1
+tests/prices250.py
+76 price boundaries including MAX passed
+iPhone 13 landscape emulation: 2.5.0 title, preparation, 4 / 16 PT rejection and persisted balance passed
+tests/browser.py
+{'routes': 878, 'maxVisible': 0}
+tests/review.py
+{'soft': 364, 'hole': 440, 'wood': 4330, 'gate': 102, 'chain': 186, 'slide': 103, 'joins': 3632}
+Rewards, reload, 5 shells, mine, state round trip and emulated touch passed
+Offline shell passed (automatic registration on localhost)
+tests/expansion.py
+{'life': [4, 5, 5], 'remaining': 156, 'stages': 300, 'gimmicks': 'OK', 'enemies': 'OK'}
+Replay, endless, 4 cosmetic controls and independent progress OK
+tests/bosses.py
+{'stage': 125, 'attempt': 1, 'seconds': 5.2, 'hp': 4, 'clear': 'MISSION CLEAR'}
+{'stage': 150, 'attempt': 1, 'seconds': 10.225, 'hp': 5, 'clear': 'MISSION CLEAR'}
+{'stage': 175, 'attempt': 1, 'seconds': 3.4, 'hp': 6, 'clear': 'MISSION CLEAR'}
+{'stage': 200, 'attempt': 2, 'seconds': 8.925, 'hp': 7, 'clear': 'MISSION CLEAR'}
+tests/coop240.py
+Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK
+tests/rollback.py
+230 cache and offline boot OK
+240 cache and offline boot OK
+230 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+240 cache and offline boot OK
+241 cache and offline boot OK
+250 cache and offline boot OK
+241 cache and offline boot OK
+250 cache and offline boot OK
+Migration: refunds 8+9, preserved shells, settings, originals, stage 201, idempotent reload OK
+Both slots, snapshot, migration, rollback, raw restore and new progress OK
+tests/screens240.py
+tests/projectiles241.py
+RGBA body and shadow vs 2.3.0: {'cases': 224, 'differences': 0}
+630 ticks: identical RNG counts and non-particle host packets. State SHA256 0ce96603ea7b78d845ccea7f5a81a8adc7c0a5d9db8de3e58b7b4344e4e98a3a
+Peak JSON characters including visual particles (2.4.0 / 2.5.0): 7549 7469
+Flight and wall contact: 5 shells + ordinary and fast enemy shots PASS
+Guest smoke follows velocity, one sample per snapshot PASS
+tests/enemies250.py
+152 twin shot, time, separation, survivors: ['TANKS 2.4.1', [[7.400000000000038, 4.584474871330471]], 0] ['TANKS 2.5.0', [[7.400000000000038, 14.548371616353345]], 2]
+640 configurations: shot speed, reload, actual fire ticks, simultaneous shots, bounces match 2.4.1
+28 attacks and rear damage, armor, weak points and special counters OK
+tests/briefing250.py
+600 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
+tests/touch250.py
+568 320 [0, 0, 274, 6]
+667 375 [0, 0, 307.625, 6]
+812 375 [0, 0, 333.25, 6]
+390 844 [0, 0, 711.5, 6]
+844 390 [0, 0, 345.453125, 6]
+Landscape, portrait, direct shell taps, drag, stick release/cancel OK
+300 stage stationary simulation OK
+300 stages cleared by input bot; most attempts: 14

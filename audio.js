@@ -34,6 +34,27 @@ const CONFIG = {
   const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
   const audible = () => ctx && ctx.state === 'running' && !document.hidden;
 
+  const sounds={}, active=new Set();
+  function loadGlass(){
+    for(const key of ['hit','break']){
+      fetch('gem-'+key+'.wav').then(r=>r.arrayBuffer())
+        .then(data=>ctx.decodeAudioData(data,buffer=>sounds[key]=buffer,()=>{}))
+        .catch(()=>{});
+    }
+  }
+  function gem(kind){
+    if(!sounds[kind]||!audible()||paused||!levels.effects)return;
+    try {
+      const source=ctx.createBufferSource(),gain=ctx.createGain();
+      source.buffer=sounds[kind];
+      // Duck tails, keeping the approved level on the latest transient.
+      for(const old of active)old.gain.setTargetAtTime(.1/active.size,ctx.currentTime,.004);
+      gain.gain.value=kind==='hit'?.44:.58;
+      source.connect(gain);gain.connect(effects);
+      source.onended=()=>{active.delete(gain);gain.disconnect()};
+      source.start();active.add(gain);
+    }catch{}
+  }
   function unlock() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
@@ -46,6 +67,7 @@ const CONFIG = {
         effects.gain.value = levels.effects / 100;
         music.connect(ctx.destination);
         effects.connect(ctx.destination);
+        loadGlass();
         noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .65), ctx.sampleRate);
         const samples = noise.getChannelData(0);
         let seed = 123456;
@@ -217,6 +239,7 @@ const CONFIG = {
     syncMusic();
   });
   window.gameAudio = {
+    gem,
     setTrack,
     effect,
     movement,

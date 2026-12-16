@@ -11,17 +11,18 @@ const garage = (() => {
     ['多重反射', '反射3回・速度−25', 7], ['貫通', '車両を1台貫通・同時弾数−2', 9],
     ['炸裂', '着弾半径45・自爆あり・反射なし・同時弾数−2', 10]
   ];
-  const unlocked = progress => progress.best >= 49;
+  const unlocked = progress => progress.best >= 24;
+  const spent = (base,n) => base*n*(n+1)/2;
   // The high-water mark is the reward ledger. Legacy purchases are fully refunded.
   function normalize(best, raw) {
     const state = {version:2, levels:parts.map(()=>0), shells:[0], active:0};
-    if (raw?.version !== 2 || best < 49) return state;
+    if (raw?.version !== 2 || best < 24) return state;
     let budget = best;
     parts.forEach(([,cost,max],i) => {
       const value = raw.levels?.[i];
-      if (Number.isInteger(value) && value>0 && value<=max && cost*value<=budget) {
+      if (Number.isInteger(value) && value>0 && value<=max && spent(cost,value)<=budget) {
         state.levels[i] = value;
-        budget -= cost*value;
+        budget -= spent(cost,value);
       }
     });
     shells.forEach(([, ,cost],i) => {
@@ -33,14 +34,25 @@ const garage = (() => {
     if (state.shells.includes(raw.active)) state.active = raw.active;
     return state;
   }
+  function refund(g) {
+    return g.levels.reduce((sum,v,i)=>sum+spent(parts[i][1],v),0);
+  }
   function available({best,garage:g}) {
-    return best - g.levels.reduce((sum,v,i)=>sum+v*parts[i][1],0)
+    return best - refund(g)
       - g.shells.reduce((sum,i)=>sum+shells[i][2],0);
+  }
+  function upgradeOffer(progress,i) {
+    const level=progress.garage.levels[i];
+    const [,base,max]=parts[i];
+    const price=base*(level+1);
+    const full=level>=max;
+    const shortage=Math.max(0,price-available(progress));
+    return {price,full,shortage,disabled:full||shortage>0||!unlocked(progress)};
   }
   function change(progress,action,i) {
     if (!unlocked(progress) || !Number.isInteger(i)) return false;
     const g = progress.garage;
-    if (action==='part' && parts[i] && g.levels[i]<parts[i][2] && available(progress)>=parts[i][1]) {
+    if (action==='part' && parts[i] && !upgradeOffer(progress,i).disabled) {
       g.levels[i]++;
       return true;
     }
@@ -53,7 +65,7 @@ const garage = (() => {
     return true;
   }
   function stats(raw) {
-    const {levels:[drive,velocity,ammo,reload,mines,interval,radius],active} = normalize(200,raw);
+    const {levels:[drive,velocity,ammo,reload,mines,interval,radius],active} = normalize(300,raw);
     return {speed:125+3*drive, bullet:175+5*velocity+(active===1?70:active===2?-25:0),
       max:5+ammo-(active>=3?2:0), bounce:[1,0,3,1,0][active], shell:active,
       reload:.16-.03*reload, mineLimit:2+mines, interval:.55-.1*interval, radius:65+5*radius};
@@ -70,9 +82,11 @@ const garage = (() => {
       section.append(label+' ',b);
       list.append(section);
     }
-    parts.forEach(([label,cost,max],i)=>{
-      const level=g.levels[i], full=level===max;
-      row(label,full?'MAX':'強化 '+cost+' PT',full||coins<cost,'part',i);
+    parts.forEach(([label,,max],i)=>{
+      const level=g.levels[i];
+      const {price,full,shortage,disabled}=upgradeOffer(progress,i);
+      const button=full?'MAX':shortage?price+' PT（あと'+shortage+' PT）':'強化 '+price+' PT';
+      row(label,button,disabled,'part',i);
       const section=list.lastElementChild, meter=document.createElement('div');
       meter.className='meter';
       meter.setAttribute('role','meter');
@@ -93,5 +107,5 @@ const garage = (() => {
         g.active===i||(!owned&&coins<cost),'shell',i);
     });
   }
-  return {normalize,available,unlocked,change,stats,render,loadout:progress=>progress.garage};
+  return {parts,shells,normalize,refund,available,unlocked,change,stats,render,loadout:progress=>progress.garage};
 })();

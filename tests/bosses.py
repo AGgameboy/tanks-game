@@ -5,16 +5,16 @@ with sync_playwright() as pw:
     page=b.new_page(service_workers='block')
     page.route('https://**/*',lambda route:route.abort())
     page.goto('http://127.0.0.1:8123/')
-    for number in [125,150,175,200]:
+    for number in [125,150,175,200,225,250,275,300]:
         print(page.evaluate("""n=>{
           const profile=loadSolo();profile.best=n-1;
-          for(const i of [1,2,3,0])while(garage.change(profile,'part',i)){}
+          for(const i of [1,2,3,0,1,2,3,0,1,3,1])garage.change(profile,'part',i);
           garage.change(profile,'shell',1);writeSolo(profile);
           playMode='campaign';
           for(let attempt=1;attempt<=12;attempt++){
             let seed=n+attempt;
             Math.random=()=> (seed=seed*16807%2147483647)/2147483647;
-            stage=n;lives=3;keys={};begin();
+            stage=n;lives=3;keys={};begin();$('deploy').click();
             const boss=E[0];
             if(boss.k!==13)throw Error('no boss');
             let damaged=false;

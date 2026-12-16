@@ -34,41 +34,40 @@ function chainBlast(center,radius) {
 }
 
 function prepareEnemy(e) {
-  if(e.k===12)e.hp=2;
+  if(e.k===12||e.k===27)e.hp=2;
   if(e.k===13){
     e.boss=(stage-100)/25;
-    e.hp=3+e.boss;
-    e.pattern=0;
+    gems.prepare(e,stage);
   }
   e.armor=e.hp;
 }
 
+
 function specialFire(e,target) {
+  if(e.gem!=null)return gems.start(e,target);
+  if(e.k>=14)return enemyAction(e,target);
   const clear=clearRoute(e,target,3,true);
+  if(clear&&!e.boss&&e.k!==10){
+    const unsafe=e.k===9 ? [-1,1].some(side=>allyInLane(e,target,e.t+side*.085,side*5))
+      : e.k===12 ? [-.26,.26].some(a=>allyInLane(e,target,e.t+a)) : allyInLane(e,target);
+    if(unsafe){e.cool=.3;return}
+  }
   if(e.k===11 && dist(e,target)<260 && M.length<8){
     M.push({x:e.x,y:e.y,time:2.8,owner:e});
   }
-  if(!clear){e.cool=.35;return}
+  if(!clear && e.k!==10){e.cool=.35;return}
   if(e.k===10 && !e.lock){
     e.lock=true;e.cool=.85;e.sight=e.t;
     return;
   }
   if(e.lock){e.t=e.sight;e.lock=false}
-  const damaged=e.boss && e.hp<=Math.floor(e.armor/2);
   const angle=e.t;
   let spread=[0];
+  if(e.k===12)spread=[-.26,.26];
   if(e.k===9)spread=[-.085,.085];
-  if(e.boss){
-    const pattern=(e.pattern++ + e.boss)%3;
-    spread=damaged ? [[-.3,0,.3],[-.18,.18],[-.4,-.13,.13,.4]][pattern]
-                   : pattern===0?[-.14,.14]:[0];
-    e.bullet=pattern===1?285:195;
-    e.bounce=pattern===2?2:1;
-    if(damaged && e.boss>=3 && M.length<8)M.push({x:e.x,y:e.y,time:3,owner:e});
-  }
-  for(const offset of spread){e.t=angle+offset;fire(e)}
+  for(const offset of spread){e.t=angle+offset;fire(e,e.k===9?Math.sign(offset)*5:0)}
   e.t=angle;
-  e.cool=e.boss?(damaged?1.45:2.35):(e.k===10?2.7:2.25)*(stage>=176?.8:1);
+  e.cool=(e.k===10?2.7:2.25)*(stage>=176?.8:1);
 }
 
 function specialWall(w) {
@@ -90,33 +89,21 @@ function specialWall(w) {
   g.restore();
 }
 
-function tankDetails(t){
+function tankDetails(t,g){
   g.save();g.translate(t.x,t.y);
   if(t.armor){
     g.fillStyle='#261c17';g.fillRect(-18,-25,36,5);
     g.fillStyle=t.hp<=t.armor/2?'#ff6846':'#ffdc6a';
     for(let i=0;i<t.hp;i++)g.fillRect(-17+i*34/t.armor,-24,34/t.armor-1,3);
   }
-  g.rotate(t.t);
-  g.fillStyle='#29292d';
-  if(t.k===9)for(const y of [-8,4])g.fillRect(5,y,22,4);
-  if(t.k===10){
-    g.fillRect(15,-2,21,4);
-    if(t.lock){
-      g.rotate(t.sight-t.t);g.strokeStyle='#e7391da8';g.setLineDash([7,6]);
-      g.beginPath();g.moveTo(36,0);g.lineTo(900,0);g.stroke();
-    }
+  if(t.gem!=null||t.k>=14||t.jammedUntil>clock)abilityArt(t,g);
+  if(t.k===10&&t.lock){
+    g.rotate(t.sight);g.strokeStyle='#e7391da8';g.setLineDash([7,6]);
+    g.beginPath();g.moveTo(36,0);g.lineTo(900,0);g.stroke();
   }
-  if(t.k===11){
-    for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.fillRect(-2,4,4,10)}
-  }
-  if(t.k===12||t.boss||t.style?.[2]){
-    g.strokeStyle=t.boss?'#ffe196':t.hp===1?'#c44b29':'#383737';
-    g.lineWidth=3;g.strokeRect(-9,-9,18,18);
-    if(t.boss){
-      for(const y of [-10,6])g.fillRect(8,y,15,4);
-      g.fillStyle='#ffe196';g.font='bold 12px sans-serif';g.fillText(t.boss,-4,4);
-    }
+  if(t.boss){
+    g.strokeStyle='#ffe196';g.lineWidth=1.5;
+    g.strokeRect(-18,-25,36,5);
   }
   g.restore();
 }
@@ -197,7 +184,7 @@ function drawSmoke(dt){
 }
 
 function smoke(b){
-  if(b.shell>=2 || vapor.length>=240)return;
+  if(b.invisible || b.shell>=2 || vapor.length>=240)return;
   if(b.shell===1 || (b.shell==null && b.fast)){
     const offset=13/Math.hypot(b.vx,b.vy);
     vapor.push({x:b.x-b.vx*offset,y:b.y-b.vy*offset,r:2,life:.48,max:.48,color:'#fff',grow:8});
@@ -207,48 +194,108 @@ function smoke(b){
 }
 
 let rewardTimer;
-const awards=[
-  ['車体色','青','翡翠',5],['迷彩','無地','森林',25],
-  ['砲塔','丸型','角型',50],['履帯','黒鉄','真鍮',100]
-];
-function validStyle(raw,best){
-  return awards.map((item,i)=>Number(best>=item[3]&&raw?.[i]===1));
+function markChoice(group,value){
+  for(const b of group.querySelectorAll('button'))
+    b.setAttribute('aria-pressed',String(b.value===String(value)));
 }
-function paint(t,style){
-  t.style=style;
-  if(style[0])t.color='#238867';
+
+// Require a fresh press and release on the same control. Trusted zero-detail
+// clicks also admit keyboard activation and assistive technology.
+function guardChoices(){
+  const targets='#brief .back,#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
+  let press=null;
+  const cancel=()=>{press=null};
+  document.addEventListener('pointerdown',e=>{
+    const button=e.target.closest(targets);
+    press=button&&e.isPrimary&&e.button===0&&!turning
+      ?{button,id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()}:null;
+  },true);
+  function track(e){
+    if(!press)return;
+    if(e.pointerId!==press.id||Math.hypot(e.clientX-press.x,e.clientY-press.y)>(press.button.matches('#brief .back')?14:10))return cancel();
+    if(e.type==='pointerup'){
+      if(performance.now()-press.time>600 ||
+          !press.button.contains(document.elementFromPoint(e.clientX,e.clientY)))return cancel();
+      press.released=true;
+    }
+  }
+  document.addEventListener('pointermove',track,true);
+  document.addEventListener('pointerup',track,true);
+  for(const type of ['pointercancel','scroll','resize','orientationchange','blur','pagehide'])
+    window.addEventListener(type,cancel,type!=='blur');
+  screen.orientation?.addEventListener?.('change',cancel);
+  window.visualViewport?.addEventListener('resize',cancel);
+  document.addEventListener('click',e=>{
+    const button=e.target.closest(targets);
+    if(!button)return;
+    const ok=e.isTrusted && (!e.detail || (press?.released && button===press.button));
+    cancel();
+    if(!ok){e.preventDefault();e.stopImmediatePropagation()}
+  },true);
 }
 
 function installExtras(){
-  const panel=$('modes'), stages=$('replay-stage');
+  guardChoices();
+  installFitting();
+  const panel=$('modes'), picker=$('stage-panel'), list=$('stage-list');
+  let selected=0;
+  function updateStage(best){
+    $('replay-stage').disabled=!best;
+    $('replay-stage').textContent='ステージ選択'+(selected?'　STAGE '+selected:best?'':'（未クリア）');
+    $('replay').disabled=!selected;
+  }
   $('extras').onclick=()=>{
     const data=loadSolo();
-    stages.replaceChildren();
-    for(let i=1;i<=data.best;i++)stages.add(new Option('STAGE '+i,i));
-    stages.disabled=$('replay').disabled=!data.best;
-    if(!data.best)stages.add(new Option('未クリア',''));
-    const form=$('styles');
-    form.replaceChildren();
-    awards.forEach(([part,base,alt,goal],i)=>{
-      const label=document.createElement('label'),select=document.createElement('select');
-      select.add(new Option(base,0));select.add(new Option(alt,1));
-      select.value=data.style[i];select.disabled=data.best<goal;
-      label.append(part,select,select.disabled?goal+'面で解放':'解放済み');
-      form.append(label);
-      select.onchange=()=>{
-        const next=loadSolo();
-        next.style[i]=Number(select.value);
-        if(writeSolo(next))renderSoloTitle();
-      };
-    });
+    selected=0;
+    updateStage(data.best);
     panel.showModal();
+    panel.scrollTop=0;
+    $('mode-title').focus({preventScroll:true});
+  };
+  $('replay-stage').onclick=()=>{
+    const best=loadSolo().best;
+    if(!panel.open||!best||picker.open)return;
+    const buttons=document.createDocumentFragment();
+    for(let i=1;i<=best;i++){
+      const b=document.createElement('button');
+      b.value=i;b.textContent=i;
+      b.setAttribute('aria-label','STAGE '+i);
+      buttons.append(b);
+    }
+    list.replaceChildren(buttons);
+    markChoice(list,selected);
+    picker.showModal();
+    $('stage-title').focus({preventScroll:true});
+    list.scrollTop=0;
+    if(selected)list.children[selected-1].scrollIntoView({block:'nearest'});
+  };
+  // Jump through long lists without tabbing through all 300 stages.
+  list.onkeydown=e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const current=Number(e.target.value)-1;
+    if(!Number.isInteger(current))return;
+    const cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+    const last=list.children.length-1;
+    const next={Home:0,End:last,ArrowLeft:current-1,ArrowRight:current+1,
+      ArrowUp:current-cols,ArrowDown:current+cols}[e.key];
+    if(!Number.isInteger(next))return;
+    e.preventDefault();
+    list.children[Math.min(last,Math.max(0,next))].focus();
+  };
+  list.onclick=e=>{
+    const n=Number(e.target.closest('button')?.value);
+    const best=loadSolo().best;
+    if(!picker.open||!Number.isInteger(n)||n<1||n>best)return;
+    selected=n;
+    updateStage(best);
+    picker.close();
+    $('replay-stage').focus({preventScroll:true});
   };
   function launch(kind,n){
     panel.close();playMode=kind;wave=1;stage=n;lives=CFG.initialLives;begin();
   }
   $('replay').onclick=()=>{
-    const n=Number(stages.value);
-    if(n>=1&&n<=loadSolo().best)launch('replay',n);
+    if(selected>=1&&selected<=loadSolo().best)launch('replay',selected);
   };
   $('endless').onclick=()=>launch('endless',1);
 }
