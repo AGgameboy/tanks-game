@@ -3,7 +3,7 @@
 set -euo pipefail
 mkdir -p review250
 node tests/missions.cjs
-for suite in prices250 browser review expansion bosses coop240 rollback screens240 projectiles241 enemies250 briefing250 touch250 commanders250 refund250 turn250 picker250; do
+for suite in prices250 browser review expansion bosses coop240 rollback screens240 projectiles241 enemies250 briefing250 touch250 commanders250 refund250 turn250 picker250 art250; do
   echo "tests/$suite.py"
   python "tests/$suite.py"
 done

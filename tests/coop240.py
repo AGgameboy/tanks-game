@@ -13,7 +13,7 @@ with sync_playwright() as pw:
           mode=side;
           const channel=new BroadcastChannel('local-game');
           setup({
-            open:true,metadata:{style:[1,1,1,1]},
+            open:true,metadata:{best:300,style:[4,1,3,1,2,3]},
             send:d=>channel.postMessage(d),
             on:(name,fn)=>{
               if(name==='data')channel.onmessage=e=>fn(e.data);
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     guest.wait_for_function('preparing && stage===200')
     guest.click('#deploy')
     host.click('#deploy')
-    guest.wait_for_function('stage===200&&lives===5&&E[0].hp===7&&p2.style[0]===1')
+    guest.wait_for_function("stage===200&&lives===5&&E[0].hp===7&&p2.style.join('')==='413123'&&p2.color==='#a28a57'")
     guest.evaluate("action('mine')")
     host.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)
     guest.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)

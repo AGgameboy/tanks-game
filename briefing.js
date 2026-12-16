@@ -41,7 +41,7 @@ function icon(k){
   c.width=76;c.height=76;
   const ctx=c.getContext('2d');
   // Reuse the battle renderer without advancing AI or consuming randomness.
-  drawTank({x:36,y:43,k,color:types[k][0],a:0,t:0,alive:true,flash:k===7?.01:0},ctx);
+  drawTank({x:36,y:43,k,color:types[k][0],a:0,t:0,alive:true,flash:0},ctx,true);
   return c;
 }
 function card(k,label,known=true){

@@ -15,12 +15,16 @@ with sync_playwright() as pw:
         click=page.tap if mobile else page.click
         click('#extras')
         assert run("!document.querySelector('select')&&$('replay-stage').disabled&&$('replay').disabled&&!$('endless').disabled")
-        assert page.locator('#styles button:disabled').count()==8
+        click('#customize')
+        assert page.locator('#styles button[data-locked=true]').count()==14
         page.keyboard.press('Escape')
-        for best,count in [(4,0),(5,2),(24,2),(25,4),(50,6),(100,8),(300,8)]:
+        page.keyboard.press('Escape')
+        for best,count in [(4,6),(5,7),(24,7),(25,8),(50,9),(100,11),(300,20)]:
             run("best=>{writeSolo(normalizeSolo({stage:1,best,lives:4}));renderSoloTitle()}",best)
             click('#extras')
-            assert page.locator('#styles button:enabled').count()==count
+            click('#customize')
+            assert page.locator('#styles button[data-locked=false]').count()==count
+            click('#fitting form button')
             click('#modes form button')
         for i in range(10):
             click('#extras')

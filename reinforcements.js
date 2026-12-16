@@ -174,47 +174,15 @@ function divide(t){
   E.push(...sites);
 }
 
-const badges=['➤','Ⅲ','✳','━','◆','◌','▲','≋','◀','⊕','◎','Ⅱ','⚡','✚'];
 function abilityArt(t,g){
   g.save();
   if(t.jammedUntil>clock){
     g.fillStyle='#ca5094';g.fillRect(-15,-23,30,4);
   }
   if(t.k>=14){
-    // Distinct turret silhouettes remain readable even without symbol fonts.
-    g.save();g.rotate(t.t);g.fillStyle='#31291f';g.strokeStyle='#f8dfae';g.lineWidth=1.5;
-    const kind=t.k;
-    if([14,19,24].includes(kind)){
-      g.beginPath();g.arc(0,0,kind===24?10:7,0,7);g.stroke();
-      if(kind===14)g.fillRect(13,-6,4,12);
-      if(kind===19)g.fillRect(18,-5,9,10);
-    }else if([15,16,21].includes(kind)){
-      for(const a of [-.38,.38]){g.save();g.rotate(a);g.fillRect(5,-2,kind===21?19:12,4);g.restore()}
-      if(kind===16)for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.fillRect(-2,6,4,8)}
-    }else if(kind===17){
-      for(const y of [-6,4])g.fillRect(5,y,23,2);
-    }else if(kind===18||kind===22){
-      g.strokeStyle=t.exposed?'#612d20':'#f8dfae';g.strokeRect(-9,-9,18,18);
-    }else if(kind===27){
-      g.fillStyle='#fff';g.fillRect(-7,-2,14,4);g.fillRect(-2,-7,4,14);
-    }else if(kind===25){
-      g.fillRect(-8,-6,6,12);g.fillRect(2,-6,6,12);
-    }else if(kind===23||kind===26){
-      g.beginPath();g.arc(0,0,9,-1.4,1.4);g.stroke();
-      if(kind===26){g.beginPath();g.arc(0,0,14,-1,1);g.stroke()}
-    }
-    g.restore();
-    g.fillStyle='#30251d';g.strokeStyle=t.color;g.lineWidth=2;
-    g.beginPath();g.roundRect(-12,-32,24,18,4);g.fill();g.stroke();
-    g.fillStyle='#fff2bc';g.font='bold 14px sans-serif';g.textAlign='center';
-    g.fillText(t.exposed?'×':badges[t.k-14],0,-18);
-    if(t.k===22||t.k===20){
-      g.save();g.rotate(t.a);g.fillStyle=t.k===22?'#eec36d':'#a83b1f';
-      for(let j=-10;j<=10;j+=10){
-        g.beginPath();g.moveTo(14,j-5);g.lineTo(t.k===20?25:18,j);
-        g.lineTo(14,j+5);g.fill();
-      }
-      g.restore();
+    if(t.k===18&&t.exposed){
+      g.save();g.rotate(t.t);g.strokeStyle='#ffab64';g.lineWidth=2;
+      g.strokeRect(-8,-8,16,16);g.restore();
     }
     if(t.mark){
       g.beginPath();g.arc(t.mark.x-t.x,t.mark.y-t.y,42,0,7);

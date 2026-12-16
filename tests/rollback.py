@@ -49,7 +49,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         global root
         root=directory
         run("""async()=>{const r=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await r.update()}""")
-        run("""async v=>{for(let n=0;n<100;n++){if((await caches.keys()).join()==='tanks-game-shell-'+v && navigator.serviceWorker.controller)return;await new Promise(r=>setTimeout(r,50))}throw Error(await caches.keys())}""","250-pick1" if version=="250" else version)
+        run("""async v=>{for(let n=0;n<100;n++){if((await caches.keys()).join()==='tanks-game-shell-'+v && navigator.serviceWorker.controller)return;await new Promise(r=>setTimeout(r,50))}throw Error(await caches.keys())}""","250-art1" if version=="250" else version)
         page.reload()
         page.context.set_offline(True)
         page.reload()
@@ -111,7 +111,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert run(slots)==before and run(check_backup)==raw
     assert run("[1,2].map(i=>localStorage['tanksSolo.backup.v240.player'+i])")==before
     assert run('''stage===201&&lives===4&&garage.available(loadSolo())===184&&p.shell===4&&p.speed===125&&
-      loadSolo().style.join('')==='1111'&&loadSolo(2).stage===71&&loadSolo(2).lives===1&&
+      loadSolo().style.join('')==='111100'&&loadSolo(2).stage===71&&loadSolo(2).lives===1&&
       garage.available(loadSolo(2))===63&&loadSolo(2).garage.active===2&&
       localStorage.getItem('tanksStickSensitivity')==='31' ''')
     run('''()=>{let s=loadSolo();garage.change(s,'part',0);garage.change(s,'part',0);writeSolo(s);saveSolo(202,3,201)}''')

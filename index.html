@@ -180,19 +180,49 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
 .choices button[aria-pressed=true]::before {content:'✓ '}
 #modes button:disabled {opacity:.62}
 #replay {background:#ffd185}
-#styles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#styles section {background:#261f18;border-radius:9px;padding:7px 10px}
-#styles strong {display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
-#styles button {flex:1}
+#customize {width:100%;margin-top:14px;background:#54432e;color:#ffe4ad;border:1px solid #b59865}
+#fitting {width:min(930px,calc(100vw - var(--left) - var(--right) - 8px));
+  max-height:calc(var(--view,100dvh) - var(--top) - var(--bottom) - 8px);
+  border:1px solid #bba579;border-radius:14px;background:#30291f;color:#ffefd4;padding:12px}
+#fitting::backdrop {background:#130c08db}
+#fitting[open] {display:flex;flex-direction:column;gap:8px}
+#fit-body {display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:12px;min-height:0}
+#fit-preview {background:#231f1a;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:8px;border-radius:10px;min-height:0}
+#paint-preview {max-width:270px;min-height:0;object-fit:contain;background:radial-gradient(#504835,#231f1a)}
+#fit-state {font-size:13px;text-align:center;color:#ffda93}
+#equip {width:100%;background:#ffd189}
+#equip:disabled {background:#564b3a;color:#e1d4ba}
+#styles {overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;padding:3px}
+#styles section {display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #66543c}
+#styles strong {white-space:nowrap}
+#styles .choices {flex:1;justify-content:flex-start;gap:4px}
+#styles button {padding:4px 7px;min-width:64px;flex:1;white-space:nowrap}
+#styles button small {display:block;font-size:11px;font-weight:500;color:#eedbb8}
+#styles button[data-locked=true] {border-style:dashed;color:#d2c6b5}
+#styles i {display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #fff8;margin-right:3px}
+@media(orientation:portrait){
+  #fit-body {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #paint-preview {height:110px}
+  #styles section {align-items:flex-start}
+}
+@media(orientation:landscape) and (max-height:440px){
+  #fitting {padding:6px 10px}
+  #styles section {padding:2px 0}
+  #styles button {padding:2px 5px}
+}
+@media(orientation:landscape) and (max-height:350px){
+  #fitting {padding:6px}
+  #fit-preview {gap:2px;padding:4px}
+  #styles section {padding:1px 0}
+}
 #stage-panel[open] {display:flex;flex-direction:column}
 #stage-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;overflow:auto;overscroll-behavior:contain;padding:4px}
 #stage-panel p {margin:6px 0}
 #stage-list button {touch-action:pan-y pinch-zoom}
-@media(max-width:520px){#styles {grid-template-columns:1fr}}
+
 @media(orientation:landscape) and (max-height:410px) {
   #modes {padding:6px 12px}
-  #styles {gap:5px}
-  #styles section {padding:4px 8px}
   #modes h3,#modes p {margin:3px 0}
 }
 #garage-list section {display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 10px;background:#28231c}
@@ -380,7 +410,22 @@ dialog[open] {overscroll-behavior:none}
     <button id="replay-stage" aria-haspopup="dialog" aria-controls="stage-panel">ステージ選択</button>
     <button id="replay" disabled>再挑戦</button><button id="endless">エンドレス</button>
   </div>
-  <h3>外観実績</h3><div id="styles"></div>
+  <button id="customize" aria-haspopup="dialog">自機の外装　›</button>
+</dialog>
+<dialog id="fitting" aria-labelledby="fit-title">
+  <div class="picker-head">
+    <h2 id="fit-title" autofocus tabindex="-1">自機の外装</h2>
+    <form method="dialog"><button>閉じる</button></form>
+  </div>
+  <div id="fit-body">
+    <section id="fit-preview">
+      <canvas width="420" height="240" id="paint-preview" aria-label="試着中の自機"></canvas>
+      <div id="fit-state" role="status"></div>
+      <button id="equip">装備する</button>
+      <small>外装のみ・PT消費なし</small>
+    </section>
+    <div id="styles"></div>
+  </div>
 </dialog>
 <dialog id="stage-panel" aria-labelledby="stage-title">
   <div class="picker-head">
@@ -405,7 +450,7 @@ dialog[open] {overscroll-behavior:none}
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="reinforcements.js?v=2.5.0"></script><script src="briefing.js?v=2.5.0-ui2"></script><script src="expansion.js?v=2.5.0-pick1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="art.js?v=2.5.0-art1"></script><script src="reinforcements.js?v=2.5.0-art1"></script><script src="briefing.js?v=2.5.0-art1"></script><script src="expansion.js?v=2.5.0-art1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -561,7 +606,7 @@ function init() {
   p = Object.assign(tank(...mission.spawns[0], -1), garage.stats(selected));
   paint(p,profile.style);
   p2 = coOp ? Object.assign(tank(...mission.spawns[1], -1), garage.stats(guestGear??conn?.metadata?.loadout), {color:'#b64c43'}) : null;
-  if(p2)paint(p2,validStyle(conn?.metadata?.style,200));
+  if(p2)paint(p2,validStyle(conn?.metadata?.style,conn?.metadata?.best??200));
   walls = mission.walls.map(([x,y,w,h,kind]) => ({x,y,w,h,kind,soft:kind === 'soft'}));
   const placements = coOp ? mission.enemies : mission.enemies.slice(0, -2);
   E = placements.map(([x,y,kind],i) => {
@@ -841,7 +886,6 @@ function drawTreads(now) {
 }
 
 const battleContext=g;
-function drawTank(t,g=battleContext){if(!tankVisible(t))return;g.save();if(t.mini){g.translate(t.x,t.y);g.scale(.72,.72);g.translate(-t.x,-t.y)}g.save();g.translate(t.x,t.y);g.rotate(t.a);g.fillStyle='#0003';g.fillRect(-14,-12,35,30);for(let y of [-15,8]){g.fillStyle=t.style?.[3]?'#926525':'#393630';g.fillRect(-17,y,34,7);g.strokeStyle='#6b655a';for(let x=-15;x<17;x+=5){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+7);g.stroke()}}g.fillStyle=t.color;g.fillRect(-15,-10,30,20);if(t.style?.[1]){g.fillStyle='#12271f99';for(let i=-12;i<15;i+=8)g.fillRect(i,i%7-3,6,8)}g.fillStyle='#ffffff35';g.fillRect(-13,-9,26,3);g.restore();g.save();g.translate(t.x,t.y);g.rotate(t.t);g.fillStyle='#302c25';g.fillRect(1,-4,27,8);g.fillStyle=t.color;g.fillRect(1,-3,25,5);g.beginPath();g.arc(0,0,10,0,7);g.fill();g.strokeStyle='#0005';g.stroke();if(t.flash>0){g.fillStyle='#fff1a4';g.beginPath();g.arc(31,0,6,0,7);g.fill()}g.restore();tankDetails(t,g);g.restore()}
 function draw(dt, now){
   g.setTransform(1,0,0,1,26,26);
   g.drawImage(board,-26,-26);
@@ -861,7 +905,7 @@ function fail(msg){closePreparation();status('通信終了',msg);if(peer)peer.de
 function setup(cn){conn=cn;cn.on('open',()=>{if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.initialLives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(!d||typeof d!=='object')return;if(handlePreparation(d))return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>fail('相手との接続が切れました'));cn.on('error',()=>fail('通信エラー'))}
 function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>fail('接続エラー: '+e.type));return x}
 function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v250-'+code);if(!peer)return;peer.on('open',()=>status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(conn){cn.on('open',()=>cn.close());return}setup(cn)})}
-function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v250-'+code,{reliable:true,metadata:{style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
+function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v250-'+code,{reliable:true,metadata:{best:loadSolo().best,style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
 
 const stick = {x: 85, y: 415, r: 60};
 const stickPad = $('stick-pad');

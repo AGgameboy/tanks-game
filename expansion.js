@@ -141,26 +141,13 @@ function tankDetails(t,g){
       g.restore();
     }
   }
-  g.rotate(t.t);
-  g.fillStyle='#29292d';
-  if(t.k===9)for(const y of [-8,4])g.fillRect(5,y,22,4);
-  if(t.k===10){
-    g.fillRect(15,-2,21,4);
-    if(t.lock){
-      g.rotate(t.sight-t.t);g.strokeStyle='#e7391da8';g.setLineDash([7,6]);
-      g.beginPath();g.moveTo(36,0);g.lineTo(900,0);g.stroke();
-    }
+  if(t.k===10&&t.lock){
+    g.rotate(t.sight);g.strokeStyle='#e7391da8';g.setLineDash([7,6]);
+    g.beginPath();g.moveTo(36,0);g.lineTo(900,0);g.stroke();
   }
-  if(t.k===11){
-    for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.fillRect(-2,4,4,10)}
-  }
-  if(t.k===12||t.boss||t.style?.[2]){
-    g.strokeStyle=t.boss?'#ffe196':t.hp===1?'#c44b29':'#383737';
-    g.lineWidth=3;g.strokeRect(-9,-9,18,18);
-    if(t.boss){
-      for(const y of [-10,6])g.fillRect(8,y,15,4);
-      g.fillStyle='#ffe196';g.font='bold 12px sans-serif';g.fillText(t.boss,-4,4);
-    }
+  if(t.boss){
+    g.strokeStyle='#ffe196';g.lineWidth=1.5;
+    g.strokeRect(-18,-25,36,5);
   }
   g.restore();
 }
@@ -251,18 +238,6 @@ function smoke(b){
 }
 
 let rewardTimer;
-const awards=[
-  ['車体色','青','翡翠',5],['迷彩','無地','森林',25],
-  ['砲塔','丸型','角型',50],['履帯','黒鉄','真鍮',100]
-];
-function validStyle(raw,best){
-  return awards.map((item,i)=>Number(best>=item[3]&&raw?.[i]===1));
-}
-function paint(t,style){
-  t.style=style;
-  if(style[0])t.color='#238867';
-}
-
 function markChoice(group,value){
   for(const b of group.querySelectorAll('button'))
     b.setAttribute('aria-pressed',String(b.value===String(value)));
@@ -271,7 +246,7 @@ function markChoice(group,value){
 // Require a fresh press and release on the same control. Trusted zero-detail
 // clicks also admit keyboard activation and assistive technology.
 function guardChoices(){
-  const targets='#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
+  const targets='#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
   let press=null;
   const cancel=()=>{press=null};
   document.addEventListener('pointerdown',e=>{
@@ -305,6 +280,7 @@ function guardChoices(){
 
 function installExtras(){
   guardChoices();
+  installFitting();
   const panel=$('modes'), picker=$('stage-panel'), list=$('stage-list');
   let selected=0;
   function updateStage(best){
@@ -316,31 +292,6 @@ function installExtras(){
     const data=loadSolo();
     selected=0;
     updateStage(data.best);
-    const form=$('styles');
-    form.replaceChildren();
-    awards.forEach(([part,base,alt,goal],i)=>{
-      const section=document.createElement('section'), title=document.createElement('strong');
-      const note=document.createElement('small'), group=document.createElement('div');
-      const locked=data.best<goal;
-      title.append(part,note);
-      note.textContent=locked?goal+'面で解放':'解放済み';
-      group.className='choices';
-      group.setAttribute('role','group');
-      group.setAttribute('aria-label',part);
-      [base,alt].forEach((name,value)=>{
-        const b=document.createElement('button');
-        b.value=value;b.textContent=name;b.disabled=locked;
-        b.onclick=()=>{
-          const next=loadSolo();
-          if(next.best<goal||next.style[i]===value)return;
-          next.style[i]=value;
-          if(writeSolo(next)){markChoice(group,value);renderSoloTitle()}
-        };
-        group.append(b);
-      });
-      markChoice(group,data.style[i]);
-      section.append(title,group);form.append(section);
-    });
     panel.showModal();
     panel.scrollTop=0;
     $('mode-title').focus({preventScroll:true});
