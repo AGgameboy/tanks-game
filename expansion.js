@@ -78,6 +78,11 @@ function specialFire(e,target) {
   if(e.boss>=5)return commanderFire(e,target);
   if(e.k>=14)return enemyAction(e,target);
   const clear=clearRoute(e,target,3,true);
+  if(clear&&!e.boss&&e.k!==10){
+    const unsafe=e.k===9 ? [-1,1].some(side=>allyInLane(e,target,e.t+side*.085,side*5))
+      : e.k===12 ? [-.26,.26].some(a=>allyInLane(e,target,e.t+a)) : allyInLane(e,target);
+    if(unsafe){e.cool=.3;return}
+  }
   if(e.k===11 && dist(e,target)<260 && M.length<8){
     M.push({x:e.x,y:e.y,time:2.8,owner:e});
   }
@@ -246,7 +251,7 @@ function markChoice(group,value){
 // Require a fresh press and release on the same control. Trusted zero-detail
 // clicks also admit keyboard activation and assistive technology.
 function guardChoices(){
-  const targets='#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
+  const targets='#brief .back,#fitting button,#extras,#modes button,#stage-panel button,#player button,#stick-sensitivity button,#equipment button';
   let press=null;
   const cancel=()=>{press=null};
   document.addEventListener('pointerdown',e=>{
@@ -256,7 +261,7 @@ function guardChoices(){
   },true);
   function track(e){
     if(!press)return;
-    if(e.pointerId!==press.id||Math.hypot(e.clientX-press.x,e.clientY-press.y)>10)return cancel();
+    if(e.pointerId!==press.id||Math.hypot(e.clientX-press.x,e.clientY-press.y)>(press.button.matches('#brief .back')?14:10))return cancel();
     if(e.type==='pointerup'){
       if(performance.now()-press.time>600 ||
           !press.button.contains(document.elementFromPoint(e.clientX,e.clientY)))return cancel();

@@ -24,6 +24,40 @@ function advanceSniper(b,dt){
   }
 }
 
+// Aim decisions only. Once a shot exists, all collision and damage rules apply.
+function allyInLane(e,target,angle=e.t,lateral=0){
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  const range=Math.min(180,dist(e,target));
+  return E.some(other=>{
+    if(other===e||!other.alive||other.k===18)return false;
+    const x=other.x-e.x,y=other.y-e.y,along=x*dx+y*dy;
+    return along>0&&along<range&&Math.abs(y*dx-x*dy-lateral)<19&&clearRoute(e,other,3,true);
+  });
+}
+
+// Rotate the entire eight-way pattern, keeping count, spacing and speed.
+// Only consider nearby visible allies at split time, never future movement.
+function clusterOffset(b){
+  const base=Math.atan2(b.vy,b.vx),step=Math.PI/4;
+  const risks=[];
+  for(const t of E){
+    if(!t.alive||t.k===18||dist(t,b)>180||!clearRoute(b,t,3,true))continue;
+    risks.push([Math.atan2(t.y-b.y,t.x-b.x)-base,dist(t,b),t===b.owner?2:1]);
+  }
+  let best=0,min=Infinity;
+  for(const offset of [0,step/8,-step/8,step/4,-step/4,3*step/8,-3*step/8,step/2]){
+    let score=0;
+    for(const [bearing,r,weight] of risks){
+      const a=bearing-offset;
+      const gap=r*Math.abs(Math.sin(a-Math.round(a/step)*step));
+      score+=weight*Math.max(0,42-gap);
+    }
+    if(score<min){min=score;best=offset}
+    if(!score)break;
+  }
+  return best;
+}
+
 function enemyAction(e,target){
   const distance=dist(e,target);
   const visible=clearRoute(e,target,3,true);
@@ -39,6 +73,7 @@ function enemyAction(e,target){
     burst(target.x,target.y,'#db77d0',6);
   }
   if(e.k===24){
+    if(E.some(t=>t.alive&&t.k!==18&&dist(t,target)<42)){e.cool=.3;return}
     e.mark={x:target.x,y:target.y};e.warning=1.65;e.cool=4.8;return;
   }
   if(!visible){e.cool=.3;return}
@@ -49,9 +84,15 @@ function enemyAction(e,target){
   }
   if(e.k===21){
     const angle=e.t;
-    for(const offset of [-.36,0,.36]){e.t=angle+offset;fire(e)}
+    let lanes=0;
+    for(const offset of [-.36,0,.36]){
+      if(allyInLane(e,target,angle+offset))continue;
+      lanes++;e.t=angle+offset;fire(e);
+    }
+    if(!lanes){e.cool=.3;return}
     e.t=angle;
   }else{
+    if(allyInLane(e,target)){e.cool=.3;return}
     const shot=fire(e);
     if(shot&&(e.k===15||e.k===16)){
       shot.fuse=e.k===15?.72:1.05;
@@ -124,9 +165,9 @@ function advanceShot(b,dt){
   b.dead=true;
   // A direct hit remains possible, but never split on top of a player.
   if([p,p2].some(t=>t?.alive&&dist(t,b)<88))return true;
-  const count=b.cluster?8:3;
+  const count=b.cluster?8:3,offset=b.cluster?clusterOffset(b):0;
   for(let j=0;j<count;j++){
-    const angle=Math.atan2(b.vy,b.vx)+(b.cluster?j*Math.PI/4:(j-1)*.5);
+    const angle=Math.atan2(b.vy,b.vx)+(b.cluster?offset+j*Math.PI/4:(j-1)*.5);
     const dx=Math.cos(angle),dy=Math.sin(angle),x=b.x+17*dx,y=b.y+17*dy;
     if(clearRoute(b,{x,y},3,true)&&!blocked(x,y,3,true))
       B.push({x,y,vx:dx*134,vy:dy*134,owner:b.owner,age:0,n:0,sm:0,fast:false});

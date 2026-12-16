@@ -73,6 +73,8 @@ function showGuide(){
 }
 function renderPreparation(){
   const profile=loadSolo();
+  points=garage.available(profile);
+  hud();
   $('prep-stage').textContent='STAGE '+stage;
   $('prep-balance').textContent=garage.available(profile)+' PT';
   const roster=missionMaps[stage-1].enemies;
@@ -98,7 +100,10 @@ function renderPreparation(){
 function openPreparation(){
   running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;
   resetControls();updatePauseButton();renderPreparation();
-  if(!$('brief').open)$('brief').showModal();
+  if(!$('brief').open){
+    $('brief').showModal();
+    $('prep-title').focus({preventScroll:true});
+  }
   $('brief').scrollTop=0;
 }
 function begin(){
@@ -133,7 +138,36 @@ function handlePreparation(d){
   }
   return false;
 }
+function leavePreparation(title){
+  if(!preparing||running||!$('brief').open)return;
+  closePreparation();
+  resetControls();
+  releaseLandscape();
+  // Invalidate late peer callbacks before closing the transport.
+  const connection=conn, session=peer;
+  conn=peer=null;
+  mode='solo';playMode='campaign';wave=1;roundId=0;
+  guestReady=false;guestGear=null;remote={};received=netTick=0;
+  for(const name in tankSounds)tankSounds[name]=heardTankSounds[name]=0;
+  try{connection?.close?.()}catch{}
+  try{session?.destroy?.()}catch{}
+  screenState=null;renderLifeRecovery();
+  clearTimeout(rewardTimer);$('reward').hidden=true;
+  $('heading').textContent=title;
+  $('exit').style.display='none';
+  $('start').style.display='';
+  $('start').onclick=begin;
+  $('online').style.display='';
+  $('overlay').style.display='grid';
+  for(const id of ['player-picker','extras','title-settings'])$(id).hidden=false;
+  gameAudio.movement(0);gameAudio.setTrack('home');
+  updatePauseButton();renderSoloTitle();
+  $('overlay').scrollTop=0;
+}
+
 function installBriefing(){
+  const title=$('heading').textContent;
+  $('brief').querySelector('.back').onclick=()=>leavePreparation(title);
   $('guide').onclick=showGuide;
   $('brief').oncancel=e=>e.preventDefault();
   garage.shells.forEach(([name],id)=>{
@@ -155,7 +189,7 @@ function installBriefing(){
     else dragged=true;
   });
   panel.addEventListener('pointermove',e=>{
-    if(touch?.id===e.pointerId&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>10)dragged=true;
+    if(touch?.id===e.pointerId&&!e.target.closest('.back')&&Math.hypot(e.clientX-touch.x,e.clientY-touch.y)>10)dragged=true;
   });
   panel.addEventListener('pointercancel',()=>{dragged=true;touch=null});
   panel.addEventListener('click',e=>{

@@ -10,8 +10,8 @@ with sync_playwright() as pw:
     run=page.evaluate
     page.tap('#start')
     assert run("!$('brief').querySelector('select')&&$('equipment').querySelectorAll(':disabled').length===4")
-    with page.expect_navigation():
-        page.tap('#brief .back')
+    page.tap('#brief .back')
+    assert run("!preparing&&!running&&!$('brief').open")
     run("""()=>{
       let profile=loadSolo();profile.stage=279;profile.best=278;
       profile.garage.shells=[0,1,2,3,4];writeSolo(profile);renderSoloTitle()

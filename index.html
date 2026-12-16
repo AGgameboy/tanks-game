@@ -287,6 +287,7 @@ dialog,#overlay {overscroll-behavior:contain}
 #brief[open] {display:grid;gap:var(--gap);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 #brief::backdrop {background:#160f09ad}
 #brief button {min-height:44px;padding:4px 8px;border-radius:8px;touch-action:none}
+#prep-title:focus {outline:none}
 #brief button:focus-visible {outline:3px solid #fff;outline-offset:1px}
 #brief button:active:not(:disabled) {filter:brightness(.84)}
 .prep-top {grid-column:1/-1;display:flex;align-items:center;gap:clamp(8px,1.7vw,22px)}
@@ -384,9 +385,9 @@ dialog[open] {overscroll-behavior:none}
 </dialog>
 <dialog id="brief" aria-labelledby="prep-title">
   <div class="prep-top">
-    <span id="prep-stage"></span><h2 id="prep-title">戦闘準備</h2>
+    <span id="prep-stage"></span><h2 id="prep-title" tabindex="-1" autofocus>戦闘準備</h2>
     <span id="prep-balance"></span>
-    <button class="back" onclick="location.reload()">タイトルへ</button>
+    <button class="back" type="button">タイトルへ</button>
   </div>
   <div><h3>ENEMY TANKS <span id="enemy-total"></span></h3><div id="lineup"></div></div>
   <div><h3 id="shell-title">自機装備</h3>
@@ -450,7 +451,7 @@ dialog[open] {overscroll-behavior:none}
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="art.js?v=2.5.0-art1"></script><script src="reinforcements.js?v=2.5.0-art1"></script><script src="briefing.js?v=2.5.0-art1"></script><script src="expansion.js?v=2.5.0-art1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="art.js?v=2.5.0-art1"></script><script src="reinforcements.js?v=2.5.0-fix217"></script><script src="briefing.js?v=2.5.0-fix217"></script><script src="expansion.js?v=2.5.0-fix217"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -720,7 +721,7 @@ function pursuit(e,target){
   while(next.get(waypoint) && clearRoute(e,next.get(waypoint),16))waypoint=next.get(waypoint);
   return Math.atan2(waypoint.y-e.y,waypoint.x-e.x);
 }
-function globalPlayer(){return p}function update(dt){clock+=dt;if(stage>100)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>b.owner!==e&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
+function globalPlayer(){return p}function update(dt){clock+=dt;if(stage>100)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>(b.owner!==e||b.n<e.bounce)&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
 if(e.speed && !threat && (!clearRoute(e,p,16) || blocked(e.x+Math.cos(angle)*18,e.y+Math.sin(angle)*18,16)))angle=pursuit(e,p);
 if(e.volley||(e.k===10&&e.lock)){
   e.t=e.sight;
@@ -728,7 +729,7 @@ if(e.volley||(e.k===10&&e.lock)){
   continue;
 }
 if(e.k>=14&&advanceAbility(e,p,dt))continue;
-drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(!clearRoute(e,p,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0 && e.k>=9)specialFire(e,p);else if(e.cool<=0){if(clearRoute(e,p,3,true)||e.k===3||e.k===8)fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+missionMaps[stage-1].delay+Math.random()*1.6}}
+drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(!clearRoute(e,p,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0 && e.k>=9)specialFire(e,p);else if(e.cool<=0){if(allyInLane(e,p)){e.cool=.3;continue}if(clearRoute(e,p,3,true)||e.k===3||e.k===8)fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+missionMaps[stage-1].delay+Math.random()*1.6}}
 for(let b of B){if(b.dead)continue;b.age+=dt;
 if(b.owner?.k===10){advanceSniper(b,dt);continue}
 if(b.owner?.k>=14&&advanceShot(b,dt))continue;
@@ -902,8 +903,8 @@ function sendState(){if(preparing){sendBrief();return}let tanks=[p,p2,...E];send
 function acceptState(d){if(d.kind!=='state')return;if(d.running&&preparing)closePreparation();if(!p2)points=garage.available(loadSolo());let changed=stage!==d.stage||running!==d.running;if(changed){resetControls();resetTankMotion()}({p,p2,E,B,M,P,walls,stage,lives,running,clock,screenState}=d);if(changed&&running)registerEncounter();if(!changed&&p2?.alive===false&&(move||aim))resetControls();renderLifeRecovery();if(running)sampleTankMotion(performance.now());updatePauseButton();gameAudio.setTrack(running?'battle':'home');receiveTankSounds(d.sounds);let tanks=[p,p2,...E];B.forEach(b=>b.owner=tanks[b.owner]);M.forEach(m=>m.owner=tanks[m.owner]);hud();$('online').style.display='none';$('exit').style.display=running?'none':'block';$('overlay').style.display=running?'none':'grid';if(!running){$('heading').textContent=screenState?.h||'WAIT';$('subtitle').textContent='ホストの操作を待っています';$('start').style.display='none'}}
 function status(h,msg){$('extras').hidden=true;resetControls();screenState=null;renderLifeRecovery();$('garage-open').hidden=true;$('title-settings').hidden=true;gameAudio.setTrack('home');running=false;updatePauseButton();$('overlay').style.display='grid';$('heading').textContent=h;$('subtitle').textContent=msg;$('start').style.display='none';$('online').style.display='none';$('exit').style.display='block'}
 function fail(msg){closePreparation();status('通信終了',msg);if(peer)peer.destroy();conn=null;mode='solo'}
-function setup(cn){conn=cn;cn.on('open',()=>{if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.initialLives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(!d||typeof d!=='object')return;if(handlePreparation(d))return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>fail('相手との接続が切れました'));cn.on('error',()=>fail('通信エラー'))}
-function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>fail('接続エラー: '+e.type));return x}
+function setup(cn){conn=cn;cn.on('open',()=>{if(conn!==cn)return;if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.initialLives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(conn!==cn||!d||typeof d!=='object')return;if(handlePreparation(d))return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>conn===cn&&fail('相手との接続が切れました'));cn.on('error',()=>conn===cn&&fail('通信エラー'))}
+function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>peer===x&&fail('接続エラー: '+e.type));return x}
 function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v250-'+code);if(!peer)return;peer.on('open',()=>status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(conn){cn.on('open',()=>cn.close());return}setup(cn)})}
 function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();if(peer)peer.on('open',()=>setup(peer.connect('tanks-v250-'+code,{reliable:true,metadata:{best:loadSolo().best,style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
 
