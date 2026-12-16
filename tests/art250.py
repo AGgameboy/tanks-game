@@ -62,11 +62,11 @@ with sync_playwright() as pw:
               }
               check(ids.size===28&&icons.size===28&&rotated.size===28,'duplicates');
               let effects=0;
-              for(const [k,fields] of [[10,{lock:true,sight:0}],[13,{volley:3,sight:0}],
+              for(const [k,fields] of [[10,{lock:true,sight:0}],[13,{warning:.62,sight:0}],
                 [17,{warning:1,sight:0}],[17,{beam:1,sight:0}],[18,{exposed:true}],
                 [19,{warning:1,sight:0}],[20,{warning:1,sight:0}],
                 [24,{mark:{x:40,y:40}}],[-1,{jammedUntil:clock+1}],[13,{armor:7,hp:3}]]){
-                const t=tank(40,40,k),before=pixels(t);
+                const t=tank(40,40,k);if(fields.warning&&k===13)Object.assign(t,{gem:6,hp:12,armor:12});const before=pixels(t);
                 Object.assign(t,fields);check(pixels(t)!==before,'missing effect '+k);effects++;
               }
               return {effects,gates,distinctFits:looks.size,full:ids.size,rotated:rotated.size,small:icons.size};

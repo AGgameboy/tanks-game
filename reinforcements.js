@@ -62,7 +62,7 @@ function enemyAction(e,target){
   const distance=dist(e,target);
   const visible=clearRoute(e,target,3,true);
   if(e.k===27){
-    const ally=E.find(t=>t!==e&&t.alive&&t.hp<t.armor&&dist(e,t)<180);
+    const ally=E.find(t=>t!==e&&t.gem==null&&t.alive&&t.hp<t.armor&&dist(e,t)<180);
     if(ally&&(e.repairs??0)<2){
       ally.hp++;e.repairs=(e.repairs||0)+1;e.cool=4;
       burst(ally.x,ally.y,'#72edb2',8);return;
@@ -153,7 +153,7 @@ function advanceAbility(e,target,dt){
 }
 
 function advanceShot(b,dt){
-  if(b.owner.k===14&&b.age<1.25){
+  if((b.owner.k===14||b.homing)&&b.age<1.25){
     const target=[p,p2].filter(t=>t?.alive).sort((a,c)=>dist(a,b)-dist(c,b))[0];
     if(target){
       const a=Math.atan2(b.vy,b.vx),delta=Math.atan2(target.y-b.y,target.x-b.x)-a;
@@ -220,7 +220,7 @@ function abilityArt(t,g){
   if(t.jammedUntil>clock){
     g.fillStyle='#ca5094';g.fillRect(-15,-23,30,4);
   }
-  if(t.k>=14){
+  if(t.k>=14||t.gem!=null){
     if(t.k===18&&t.exposed){
       g.save();g.rotate(t.t);g.strokeStyle='#ffab64';g.lineWidth=2;
       g.strokeRect(-8,-8,16,16);g.restore();

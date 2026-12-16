@@ -45,27 +45,29 @@ with sync_playwright() as pw:
     guest.wait_for_function('preparing && stage===200')
     guest.click('#deploy')
     host.click('#deploy')
-    guest.wait_for_function("stage===200&&lives===5&&E[0].hp===7&&p2.style.join('')==='413123'&&p2.color==='#a28a57'")
+    guest.wait_for_function("stage===200&&lives===5&&E[0].hp===10&&p2.style.join('')==='413123'&&p2.color==='#a28a57'")
     guest.evaluate("action('mine')")
     host.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)
     guest.wait_for_function('M.some(m=>m.owner===p2)',timeout=2000)
     host.evaluate("kill(E[0]);terrainTime=3.5")
-    guest.wait_for_function("E[0].hp===6&&walls.some(w=>w.open)",timeout=2000)
-    for stage in [225,250,275,300]:
+    guest.wait_for_function("E[0].hp===9&&walls.some(w=>w.open)",timeout=2000)
+    for page in (host,guest):page.evaluate("window.impacts=[];gameAudio.gem=k=>impacts.push(k);void 0")
+    for stage,hp in zip(range(125,301,25),[8,6,8,10,10,11,12,18]):
         host.evaluate("n=>{stage=n;lives=4;begin()}",stage)
         guest.wait_for_function(f'preparing&&stage==={stage}')
         guest.click('#deploy')
         guest.wait_for_function('lockedIn')
         assert guest.evaluate('!canRespec()')
         host.click('#deploy')
-        guest.wait_for_function(f'running&&stage==={stage}&&E[0].hp==={stage//25-5}')
+        guest.wait_for_function(f'running&&stage==={stage}&&E[0].hp==={hp}')
         host.evaluate("""()=>{
           const boss=E[0];
           kill(boss);
-          boss.sight=.75;boss.volley=3;boss.cool=1;sendState()
+          boss.sight=.75;boss.warning=.62;boss.cool=1;sendState()
         }""")
-        guest.wait_for_function(f'E[0].hp==={stage//25-6}&&E[0].volley===3&&E[0].sight===.75&&lives===4')
-        print(stage,'host/guest HP, warning angle, volley, lives and ready lock OK')
+        guest.wait_for_function(f'E[0].hp==={hp-1}&&E[0].warning>0&&E[0].sight===.75&&lives===4')
+        for page in (host,guest):assert page.evaluate("impacts.join()")==",".join(["hit"]*(stage//25-4))
+        print(stage,'host/guest HP, warning angle, impact, lives and ready lock OK')
     assert not errors,errors
     print('Two pages via BroadcastChannel: stage, partner, skins, mines, armor, lives and gate state OK')
     browser.close()

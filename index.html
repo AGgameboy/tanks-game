@@ -263,7 +263,7 @@ header {position:relative;font-weight:700;font-variant-numeric:tabular-nums}
 .cards canvas {width:62px;flex:none}
 .cards small {display:block;color:#edc980;margin-top:3px}
 #codex .panel-head {position:sticky;top:0;background:#292720;padding-bottom:6px;z-index:1}
-#entries {grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+#entries,#gem-entries {grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
 #entries p {font-size:12px;margin:.4em 0}
 #entries article {min-height:72px}
 #codex button {padding:5px 14px}
@@ -399,7 +399,7 @@ dialog[open] {overscroll-behavior:none}
 <dialog id="codex" aria-labelledby="guide-title">
   <div class="panel-head"><h2 id="guide-title">敵戦車図鑑</h2><span id="registered"></span>
     <form method="dialog"><button>閉じる</button></form></div>
-  <div class="cards" id="entries"></div>
+  <div class="cards" id="entries"></div><h3>宝石司令機</h3><div class="cards" id="gem-entries"></div>
 </dialog>
 <dialog id="modes" aria-labelledby="mode-title">
   <div class="picker-head">
@@ -451,7 +451,7 @@ dialog[open] {overscroll-behavior:none}
   <div id="garage-list"></div>
   <form method="dialog"><button>閉じる</button></form>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="art.js?v=2.5.0-art1"></script><script src="reinforcements.js?v=2.5.0-fix217"></script><script src="briefing.js?v=2.5.0-fix217"></script><script src="expansion.js?v=2.5.0-fix217"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.5.0-gem1"></script><script src="missions.js?v=2.5.0-boss1"></script><script src="terrain.js?v=2.5.0"></script><script src="gem.js?v=2.5.0-gem1"></script><script src="art.js?v=2.5.0-gem1"></script><script src="reinforcements.js?v=2.5.0-gem1"></script><script src="briefing.js?v=2.5.0-gem1"></script><script src="expansion.js?v=2.5.0-gem1"></script><script src="garage.js?v=2.5.0-boss1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:300};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -473,6 +473,8 @@ function normalizeSolo(data) {
     stage: valid(data?.stage, 1, CFG.totalStages, 1),
     lives: valid(data?.lives, 1, CFG.maxLives, CFG.initialLives),
     best,
+    gemSeen: [...new Set(Array.isArray(data?.gemSeen) ? data.gemSeen.filter(n=>gems.index(n)>=0)
+      : gems.specs.filter(s=>Array.isArray(data?.seen)&&data.seen.includes(13)&&s.stage<=best).map(s=>s.stage))],
     seen: Array.isArray(data?.seen)?[...new Set(data.seen.filter(k=>Number.isInteger(k)&&k>=0&&k<28))]:[],
     style: validStyle(data?.style,best),
     garage: garage.normalize(best, data?.garage),
@@ -674,10 +676,11 @@ function detonateShell(b){
 }
 function show(h,s,b,fn,lifeRestored=false){resetControls();running=false;refreshGarageButton();gameAudio.setTrack('home');updatePauseButton();screenState={h,s,b,lifeRestored};renderLifeRecovery();$('exit').style.display='block';$('heading').textContent=h;$('subtitle').textContent=s;$('start').textContent=b;$('start').onclick=fn;$('overlay').style.display='grid'}function startBattle(){$('extras').hidden=true;gameAudio.setTrack('battle');saveSolo(stage,lives);$('player-picker').hidden=true;init();registerEncounter();screenState=null;renderLifeRecovery();$('online').style.display='none';$('exit').style.display='none';running=true;refreshGarageButton();updatePauseButton();$('overlay').style.display='none'}function kill(t,source=null){
 if(!t.alive)return;
+if(t.gem!=null)return gems.damage(t);
 if(t.k>=14 && defend(t,source))return;
 if(t.k===25&&!t.mini)divide(t);
 
-if(t.hp>1){t.hp--;if(t.boss&&t.hp===Math.floor(t.armor/2)){t.cool=.12;t.speed+=20;t.pattern=0;if(t.volley)t.volley=0;burst(t.x,t.y,'#ff7924',18)}t.flash=.18;burst(t.x,t.y,'#feedbc',10);return}
+if(t.hp>1){t.hp--;t.flash=.18;burst(t.x,t.y,'#feedbc',10);return}
 t.alive=false;if(t===localTank())resetControls();playTankSound('blast');burst(t.x,t.y,'#ec9b39',35);if((t===p||t===p2)&&!p.alive&&(!p2||!p2.alive)){lives--;saveSolo(lives ? stage : 1, lives || CFG.initialLives);hud();show(lives?'TANK LOST':'GAME OVER','残機 '+lives,'RETRY',()=>{if(!lives){if(playMode!=='replay')stage=1;wave=1;lives=CFG.initialLives}begin()})}}
 // Test the whole segment against expanded panels, including the end caps.
 function clearRoute(a,b,r=17,shot=false) {
@@ -723,7 +726,8 @@ function pursuit(e,target){
 }
 function globalPlayer(){return p}function update(dt){clock+=dt;if(stage>100)animateWalls(dt);for(let t of [p,...(p2?[p2]:[]),...E])t.flash=Math.max(0,t.flash-dt);if(p.alive&&move)drive(p,...stickMotion(),dt);else if(p.alive)drive(p,+(!!(keys.d||keys.ArrowRight))-(!!(keys.a||keys.ArrowLeft)),+(!!(keys.s||keys.ArrowDown))-(!!(keys.w||keys.ArrowUp)),dt);if(aim){p.t=Math.atan2(aim.y-p.y,aim.x-p.x);if(!aim.mined&&aim.travel<20&&performance.now()-aim.time>=CFG.mineHold*1000){plant();aim.mined=true}}if(p2&&p2.alive){if(Date.now()-received<700){drive(p2,remote.dx||0,remote.dy||0,dt);if(Number.isFinite(remote.angle))p2.t=remote.angle;}}for(let e of E){if(!e.alive)continue;let p=[...([globalPlayer(),p2].filter(t=>t&&t.alive))].sort((a,b)=>dist(a,e)-dist(b,e))[0]||globalPlayer();let a=Math.atan2(p.y-e.y,p.x-e.x);e.t=a;e.phase+=dt*.9;e.cool-=dt;let angle=a+(dist(e,p)<145?2.3:Math.sin(e.phase)*1.2);let threat=B.find(b=>(b.owner!==e||b.n<e.bounce)&&dist(b,e)<95&&(e.x-b.x)*b.vx+(e.y-b.y)*b.vy>0);if(threat&&e.k>=2)angle=Math.atan2(threat.vy,threat.vx)+Math.PI/2;if(e.k===5)angle=a+Math.PI;
 if(e.speed && !threat && (!clearRoute(e,p,16) || blocked(e.x+Math.cos(angle)*18,e.y+Math.sin(angle)*18,16)))angle=pursuit(e,p);
-if(e.volley||(e.k===10&&e.lock)){
+if(e.gem!=null&&gems.tick(e,p,dt))continue;
+if(e.k===10&&e.lock){
   e.t=e.sight;
   if(e.cool<=0)specialFire(e,p);
   continue;
@@ -732,7 +736,7 @@ if(e.k>=14&&advanceAbility(e,p,dt))continue;
 drive(e,Math.cos(angle),Math.sin(angle),dt);if(e.k===6||e.k===8)e.t=Math.atan2(p.y-e.y,p.x-e.x);if(e.k===3||e.k===8){let candidates=[{x:-p.x+24,y:p.y},{x:1576-p.x,y:p.y},{x:p.x,y:24-p.y},{x:p.x,y:976-p.y}];if(!clearRoute(e,p,3,true)){let q=candidates[Math.floor(e.phase)%4];e.t=Math.atan2(q.y-e.y,q.x-e.x)}}if(e.cool<=0 && e.k>=9)specialFire(e,p);else if(e.cool<=0){if(allyInLane(e,p)){e.cool=.3;continue}if(clearRoute(e,p,3,true)||e.k===3||e.k===8)fire(e);if((e.k===5||e.k===8)&&M.length<8&&dist(e,p)<180)M.push({x:e.x,y:e.y,time:CFG.mineDelay});e.cool=(e.k===6||e.k===8?1.0:1.7)+missionMaps[stage-1].delay+Math.random()*1.6}}
 for(let b of B){if(b.dead)continue;b.age+=dt;
 if(b.owner?.k===10){advanceSniper(b,dt);continue}
-if(b.owner?.k>=14&&advanceShot(b,dt))continue;
+if((b.owner?.k>=14||b.owner?.gem!=null)&&advanceShot(b,dt))continue;
 let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/1.5));for(let i=0;i<steps;i++){let nx=b.x+b.vx*dt/steps,ny=b.y+b.vy*dt/steps,hx=blocked(nx,b.y,3,true),hy=blocked(b.x,ny,3,true);if(hx||hy||blocked(nx,ny,3,true)){playTankSound('ricochet');burst(b.x,b.y,b.shell===2&&b.n>0?'#82ecff':'#eee2bf',b.shell===2?14:6);if(stage>100)chainBlast({x:nx,y:ny},3);if(b.n<=0){b.dead=true;break}b.n--;if(hx||!hy)b.vx=-b.vx;if(hy)b.vy=-b.vy;nx=b.x+b.vx*dt/steps;ny=b.y+b.vy*dt/steps;if(blocked(nx,ny,3,true)){nx=b.x;ny=b.y}}b.x=nx;b.y=ny;for(let t of [p,...(p2?[p2]:[]),...E])if(t.alive&&(!b.pierced||b.hit!==E.indexOf(t))&&(t!==b.owner||b.age>.12)&&dist(b,t)<17){if(b.shell===4){b.x=t.x;b.y=t.y}if(b.shell!==4)kill(t,b);if(b.reflected){b.reflected=false;break}if(b.shell===3&&!b.pierced){b.pierced=true;b.hit=E.indexOf(t);continue}b.dead=true;break}if(b.dead)break;for(let o of B)if(o!==b&&!o.dead&&o.owner?.k!==10&&dist(b,o)<7){b.dead=o.dead=true;burst(b.x,b.y,'#fff0c4');break}if(b.dead)break}b.sm+=dt;if(!b.dead&&b.sm>.035){b.sm=0;smoke(b)}if(b.age>20)b.dead=true}
 for(let m of M){m.time-=dt;for(let b of B)if(!b.dead&&b.owner?.k!==10&&dist(b,m)<12){m.time=0;b.dead=true}}let again=true;while(again){again=false;for(let m of M)if(m.time<=0&&!m.exploded){again=true;m.exploded=true;
 if(m.chain)walls=walls.filter(w=>!(w.kind==='chain'&&w.x+25===m.x&&w.y+25===m.y));
@@ -892,6 +896,7 @@ function draw(dt, now){
   g.drawImage(board,-26,-26);
   drawTreads(now);
   terrain(g,walls);if(stage>100)for(const w of walls)specialWall(w);drawSmoke(dt);for(let s of P){s.life-=dt;s.r+=dt*s.grow;s.x+=s.vx*dt;s.y+=s.vy*dt;g.globalAlpha=clamp(s.life/s.max,0,1)*.7;g.fillStyle=s.color;g.beginPath();g.arc(s.x,s.y,s.r,0,7);if(s.ring){g.strokeStyle=s.color;g.lineWidth=3;g.stroke()}else g.fill()}P=P.filter(s=>s.life>0);g.globalAlpha=1;for(let m of M){g.save();g.translate(m.x,m.y);g.fillStyle='#0004';g.beginPath();g.ellipse(3,4,12,9,0,0,7);g.fill();g.fillStyle='#454638';g.beginPath();g.arc(0,0,11,0,7);g.fill();g.strokeStyle='#292b24';g.lineWidth=2;g.stroke();g.fillStyle='#85836a';g.beginPath();g.arc(0,-1,8,0,7);g.fill();g.strokeStyle='#b1a88b';g.lineWidth=1;g.stroke();for(let i=0;i<4;i++){let a=i*Math.PI/2;g.fillStyle='#454638';g.fillRect(Math.cos(a)*6-1,Math.sin(a)*6-1,2,2)}g.fillStyle=Math.sin(m.time*(m.time<1?25:10))>0?'#f4b34e':'#85532e';g.beginPath();g.arc(0,-1,3,0,7);g.fill();g.restore()}for(let t of [p,...(p2?[p2]:[]),...E])drawTank(t);
+  gems.fx(g,dt);
   for(const b of B)if(!b.invisible)projectileTrail(b);
   for(const b of B)if(!b.invisible)projectile(b);
 }

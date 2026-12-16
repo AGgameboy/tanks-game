@@ -51,7 +51,7 @@ with sync_playwright() as pw:
           const nodes=[...$('lineup').querySelectorAll('article')];
           if(nodes.length!==new Set(kinds).size||nodes.some((el,i)=>{
             const k=[...new Set(kinds)][i];
-            return !el.querySelector('canvas')||el.querySelector('strong').textContent!==guideData[k][0]||
+            return !el.querySelector('canvas')||el.querySelector('strong').textContent!==(k===13?gems.specs[gems.index(stage)].name.replace(' I',''):guideData[k][0])||
               parseInt(el.querySelector('small').textContent)!==kinds.filter(x=>x===k).length
           }))throw Error('roster '+stage)
           closePreparation();

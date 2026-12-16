@@ -93,6 +93,7 @@ return render;
 
 function drawTank(t,g=battleContext,preview=false){
   if(!preview&&!tankVisible(t))return;
+  if(t.gem!=null)return gems.draw(t,g,preview);
   let style;
   if(t.k<0){
     style={};

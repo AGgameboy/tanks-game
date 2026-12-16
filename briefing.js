@@ -34,22 +34,25 @@ let preparing=false,lockedIn=false,guestReady=false,guestGear=null,roundId=0;
 function registerEncounter(){
   const profile=loadSolo();
   const next=[...new Set([...profile.seen,...E.map(e=>e.k)])];
-  if(next.length!==profile.seen.length)writeSolo({...profile,seen:next});
+  const gemSeen=profile.gemSeen;
+  const discovered=E.some(e=>e.gem!=null)&&!gemSeen.includes(stage);
+  if(discovered)gemSeen.push(stage);
+  if(discovered||next.length!==profile.seen.length)writeSolo({...profile,seen:next,gemSeen});
 }
-function icon(k){
+function icon(k,gem){
   const c=document.createElement('canvas');
   c.width=76;c.height=76;
   const ctx=c.getContext('2d');
   // Reuse the battle renderer without advancing AI or consuming randomness.
-  drawTank({x:36,y:43,k,color:types[k][0],a:0,t:0,alive:true,flash:0},ctx,true);
+  drawTank({x:36,y:43,k,gem,color:types[k][0],a:0,t:0,alive:true,flash:0},ctx,true);
   return c;
 }
-function card(k,label,known=true){
+function card(k,label,known=true,gem){
   const node=document.createElement('article');
-  if(known)node.append(icon(k));
+  if(known)node.append(icon(k,gem));
   const text=document.createElement('div');
   const title=document.createElement('strong');
-  title.textContent=known?guideData[k][0]:'未遭遇';
+  title.textContent=known?(gems.specs[gem]?.name??guideData[k][0]):'未遭遇';
   const info=document.createElement('small');info.textContent=label;
   text.append(title,info);node.append(text);
   return node;
@@ -69,6 +72,11 @@ function showGuide(){
     }
     return node;
   }));
+  const found=loadSolo().gemSeen;
+  $('gem-entries').replaceChildren(...gems.specs.map((s,i)=>{
+    const known=found.includes(s.stage);
+    return card(13,'STAGE '+s.stage+(known?' · '+s.label+' · '+(i>=7?'合計':'')+'HP '+s.hp:''),known,i);
+  }));
   $('codex').showModal();
 }
 function renderPreparation(){
@@ -80,7 +88,19 @@ function renderPreparation(){
   const roster=missionMaps[stage-1].enemies;
   const counts=new Map();
   for(const [,,k] of mode==='solo'?roster.slice(0,-2):roster)counts.set(k,(counts.get(k)||0)+1);
-  $('lineup').replaceChildren(...Array.from(counts,([k,n])=>card(k,n+'機')));
+  $('lineup').replaceChildren(...Array.from(counts,([k,n])=>{
+    if(k!==13)return card(k,n+'機');
+    const node=card(k,n+'機',true,gems.index(stage));
+    if(stage===300){
+      const canvas=node.firstChild;
+      canvas.width=152;canvas.height=152;
+      const ctx=canvas.getContext('2d');
+      for(let j=0;j<3;j++)ctx.drawImage(icon(k,7+j),j===0?38:(j-1)*76,j===0?0:76);
+      node.querySelector('strong').textContent='ダイヤモンド';
+      canvas.setAttribute('aria-label','ダイヤモンド I・II・III');
+    }
+    return node;
+  }));
   $('enemy-total').textContent=(roster.length-(mode==='solo'?2:0))+'機';
   $('brief').toggleAttribute('data-dense',counts.size>4);
   garage.shells.forEach(([name],i)=>{
@@ -98,6 +118,7 @@ function renderPreparation(){
   $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'BATTLE START':'準備完了';
 }
 function openPreparation(){
+  gems.reset();
   running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;
   resetControls();updatePauseButton();renderPreparation();
   if(!$('brief').open){
@@ -126,6 +147,10 @@ function tryDeploy(){
   if(mode==='host')sendState();
 }
 function handlePreparation(d){
+  if(d.kind==='gemImpact'){
+    if(mode==='guest'&&!preparing)gems.impact(d);
+    return true;
+  }
   if(d.kind==='prepare'&&mode==='guest'){
     if(d.roundId>roundId){
       roundId=d.roundId;stage=d.stage;lives=d.lives;

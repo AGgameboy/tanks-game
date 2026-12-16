@@ -7,10 +7,11 @@ with sync_playwright() as pw:
     page.route('https://**/*',lambda r:r.abort())
     page.goto('http://127.0.0.1:8123/')
     bosses=sys.argv[1:]==['--boss-sample']
+    kite=sys.argv[1:]==['--ruby-dodge']
     print("stage,attempt,seconds,shell")
-    stages=[225,250,275,300]*10 if bosses else list(map(int,sys.argv[1:])) or range(1,301)
+    stages=[275]*5 if kite else list(range(125,301,25))*10 if bosses else list(map(int,sys.argv[1:])) or range(1,301)
     for index,n in enumerate(stages):
-        outcome=page.evaluate("""([n,sample])=>{
+        outcome=page.evaluate("""([n,sample,kite])=>{
           for(let attempt=1;attempt<=20;attempt++){
             const data=normalizeSolo({stage:n,best:n-1,lives:3});
             const shell=[1,4,1,4,0][(attempt-1)%5];
@@ -33,6 +34,16 @@ with sync_playwright() as pw:
               if(clear&&attempt>1)angle+=Math.sin(frame*.07+attempt)*1.55;
               if(attempt>5)angle+=Math.sin(frame*.12+attempt)*.85;
               if(attempt>10&&frame%100<28)angle=frame*.04+attempt;
+              if(kite){
+                if(clear&&e.gem===6)
+                  angle=p.t+(attempt%2?1:-1)*(distance<170?2.5:distance>330?.7:1.55)+.4*Math.sin(frame*.06+attempt);
+                const beam=E[0];
+                if(beam.warning>0){
+                  const a=beam.sight;
+                  const side=(p.y-beam.y)*Math.cos(a)-(p.x-beam.x)*Math.sin(a);
+                  angle=a+(side>=0?1:-1)*Math.PI/2;
+                }
+              }
               const dx=Math.cos(angle),dy=Math.sin(angle);
               keys={a:dx<-.39,d:dx>.39,w:dy<-.39,s:dy>.39};
               update(.025);
@@ -40,6 +51,6 @@ with sync_playwright() as pw:
             }
           }
           return ['uncleared','','']
-        }""",[n,index//4 if bosses else -1])
+        }""",[n,index if kite else index//8 if bosses else -1,kite])
         print(n,*outcome,sep=',',flush=True)
     browser.close()
