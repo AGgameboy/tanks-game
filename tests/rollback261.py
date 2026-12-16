@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     def switch(directory):
         global root
         root=directory
-        key='260-r2' if root==old else '261-r2'
+        key='260-r2' if root==old else '261-r3'
         run("async()=>{const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update()}")
         page.wait_for_function("key=>navigator.serviceWorker.controller&&caches.has('tanks-game-shell-'+key)",arg=key)
         page.reload()

@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     p.tap('#pause-button');p.tap('#return-to-title')
     assert run("!running&&player===1&&points===300&&$('heading').textContent.includes('2.6.1')")
     print('75 Topaz manual launch, 7 hits + 1 break, title OK')
-    p.wait_for_function("navigator.serviceWorker.controller&&caches.has('trial261-shell-261-r2')",timeout=12000)
+    p.wait_for_function("navigator.serviceWorker.controller&&caches.has('trial261-shell-261-r3')",timeout=12000)
     p.context.set_offline(True);p.reload(wait_until='domcontentloaded')
     assert run("player===1&&missionMaps.length===200&&loadSolo().best===200")
     assert not errors,errors
