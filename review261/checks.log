@@ -1,20 +1,40 @@
 152 matched solo + host at start and up to 160 ticks
+{'closed': ['H4', 'I4', 'I5', 'I6', 'I7', 'J7', 'K7', 'L7', 'M7', 'N7', 'O7', 'O6', 'O5', 'O4', 'N4', 'M4', 'L4', 'K4'], 'open': ['H4', 'I4', 'J4', 'K4'], 'alive': True, 'mortar': [704.099999999997, 200, True], 'line': True}
+32 638 174
+39 374 174
+12/47 gates, 39 slide, 5 pit, 34 chain, 13/23/43 optional cork, 12 turret, 32/39 beam cover OK
+2 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+3 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+6 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+8 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+10 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+28 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+39 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLU']]
+47 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+2 manual ready + A/B synchronized
+3 manual ready + A/B synchronized
+6 manual ready + A/B synchronized
+8 manual ready + A/B synchronized
+10 manual ready + A/B synchronized
+28 manual ready + A/B synchronized
+39 manual ready + A/B synchronized
+47 manual ready + A/B synchronized
+260-r2 offline boot OK
+261-r3 offline boot OK
+260-r2 offline boot OK
+261-r3 offline boot OK
+Both raw and normalized slots + available PT identical on update, rollback and re-update
 250-gem1 offline boot OK
-261-r1 offline boot OK
+261-r3 offline boot OK
 v250 slots [[16, 24, 124, 97, 3, []], [75, 200, 300, 273, 4, [25, 75, 200]]]
 prepaid [[25, 0, 97], [41, 0, 97], [42, 2, 99], [42, 0, 99], [43, 3, 102]]
 250-gem1 offline boot OK
-261-r1 offline boot OK
+261-r3 offline boot OK
 Restored v250 raw, v240 unchanged, v260 retained byte for byte
 Direct v240 import both slots, paid 12 refunded once, shell preserved
 {'sum': 300, 'points': 300, 'transitions': 'OK'}
-260-r2 offline boot OK
-261-r1 offline boot OK
-260-r2 offline boot OK
-261-r1 offline boot OK
-Both raw and normalized slots + available PT identical on update, rollback and re-update
 200 https://ag-tanks-250-trial.fragrantheather6.chatgpt.site/261/ TANKS 2.6.1
-missions.js e60d09f07bd9f512122b89d3d44eeed5076995bc42b83fe11094f9806f770a4b
+missions.js 16b83be5a3d15a961455f55162e23a33845e026d7634a0bc318fee1a3419ee04
 gem.js 9ab2f0050b4ffc26536f563c8e99253e89aaed7d3f343316d247ab1e21ed3597
 garage.js 5109bef5dc6e16f0f44b196ace76b4cf6d828820fd6dcff524f4b833d26f1512
 art.js 7b4d8b03ca5410664071c187cf22fe8d7aa90d5f3ac4a07b3d3dcdf2e9595d47
@@ -25,11 +45,13 @@ gem-hit.wav 27589079056a39ca9f11e81c5ed6c2ced9d03e2e46424741d74c1be075fca051
 gem-break.wav 62cc8d33c12b56e90141cfae52f4dbc069d63a18b1bed17a23a97b597edee63d
 75 Topaz manual launch, 7 hits + 1 break, title OK
 Offline shell and isolated progress OK
+Campaign 1-50 preparation, reload at 2, forced transitions to 51, 150 PT
+Replay isolated from campaign
 briefing250 exit=0
 tests/briefing250.py
 400 preparation rosters, manual start, retry, stage 25 purchase, battle lock and 28 guide entries OK
 turn250 exit=0
-rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 300, 3.833199999999996, 152.5599389712293, 250, 1, 1]
+rotation preserved stage/lives/PT/time/position/shots/mines [1, 4, 300, 3.8413999999999957, 152.5599389712293, 250, 1, 1]
 portrait start with unsupported lock OK
 180-degree event, rejected orientation lock and manual resume OK
 prices250 exit=0

@@ -2,6 +2,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(service_workers='block');p.route('https://**/*',lambda r:r.abort());p.goto('http://127.0.0.1:8261/')
+ p.on('console',lambda msg:print(msg.text))
  print(p.evaluate("""()=>{
    const check=(ok,msg)=>{if(!ok)throw Error(stage+' '+msg)};
    const start=n=>{stage=n;clock=0;init()};
@@ -23,5 +24,20 @@ with sync_playwright() as pw:
      if(n===43)p.x-=60;
      plant();breach(M[0],M[0].radius);check(walls.length<count,'cork');
    }
-   return '12/47 gates, 39 slide, 5 pit, 34 chain, 13/43 optional cork OK'
+   for(const [n,x,y,k] of [[13,350,200,10],[23,300,350,10],[43,450,150,24]]){
+     start(n);const t=E.find(e=>e.k===k),pos={x,y},w=walls.find(w=>w.kind==='soft');
+     check(!clearRoute(pos,t,3,true),'covered');
+     breach({x:w.x+25,y:w.y+25},65);
+     check(clearRoute(pos,t,3,true),'new line');
+   }
+   for(const n of [32,39]){
+     start(n);const e=E.find(e=>e.k===17);e.sight=Math.PI;
+     const first=beamRange(e);
+     for(let i=0;i<100;i++)animateWalls(.025);
+     console.log(n,first,beamRange(e));check(first>300&&beamRange(e)<200,'beam cover');
+   }
+   start(12);const flank={x:350,y:350};
+   check(!clearRoute(flank,E[1],3,true),'covered turret');
+   animateWalls(3.5);check(clearRoute(flank,E[1],3,true),'exposed turret');
+   return '12/47 gates, 39 slide, 5 pit, 34 chain, 13/23/43 optional cork, 12 turret, 32/39 beam cover OK'
  }"""))

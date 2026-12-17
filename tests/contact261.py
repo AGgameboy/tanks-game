@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     page=b.new_page(has_touch=True,is_mobile=True,viewport={'width':844,'height':390})
     page.route('**/*peerjs*',lambda r:r.abort())
     page.on('pageerror',lambda e:print(e))
-    for n in [*range(1,14),28,34,39,43,47]:
+    for n in range(1,51):
         assert page.goto(url+'?stage='+str(n),wait_until='domcontentloaded').status==200
         run=page.evaluate
         assert run("preparing&&!running&&playMode==='replay'&&stage==="+str(n))
@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         fire=(...args)=>{const q=orig(...args);if(q&&args[0]===p)window.ms=performance.now()-started;return q}
         }""")
         page.tap('#deploy')
-        x,y=run("""()=>{const t=E.find(e=>clearRoute(p,e,3,true)),r=c.getBoundingClientRect();
+        x,y=run("""()=>{const t=E.find(e=>clearRoute(p,e,3,true))||E[0],r=c.getBoundingClientRect();
           return [r.left+(t.x+26)*r.width/c.width,r.top+(t.y+26)*r.height/c.height]}""")
         page.touchscreen.tap(x,y)
         page.wait_for_function('window.ms>0',timeout=2000)

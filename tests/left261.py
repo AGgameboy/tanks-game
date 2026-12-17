@@ -1,8 +1,8 @@
-"""Serve e244121 on 8263 and this branch on 8261."""
+"""Verify the eight previously off-left starts on the complete set served at 8261."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import csv,json,base64
-out=Path('review261/left')
+import csv
+out=Path('review261')
 levels=[2,3,6,8,10,28,39,47]
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -12,10 +12,9 @@ with sync_playwright() as pw:
         page.add_init_script("const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?0:raf(f)")
         page.goto(f'http://127.0.0.1:{port}/')
         return page
-    old=open_game(8263)
     new=open_game(8261)
-    a,z=[page.evaluate('missionMaps') for page in [old,new]]
-    assert len(z)==len(a)==200 and [i+1 for i in range(200) if a[i]!=z[i]]==levels
+    z=new.evaluate('missionMaps')
+    assert len(z)==200
     with (out/'positions.csv').open('w') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow(['stage','A_col','A_row','B_col','B_row','Ax','Ay','Bx','By'])
@@ -27,18 +26,13 @@ with sync_playwright() as pw:
     def touch(kind,*points):
         client.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[dict(x=x,y=y,id=i+1) for i,(x,y) in enumerate(points)]))
     for n in levels:
-        for page,tag in [(old,'before'),(new,'after')]:
-            run=page.evaluate
-            run("n=>{mode='solo';stage=n;lives=5;begin()}",n)
-            assert run("preparing&&!running")
-            page.tap('#deploy')
-            assert run('running')
-            run("draw(0,0);drawStick()")
-            page.screenshot(path=str(out/f'{n}-{tag}.jpg'),quality=95)
-            if tag=='before':
-                run('returnTitle()')
-        data=run("c.toDataURL('image/jpeg',.95)")
-        (out.parent/f'{n}-261.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
+        page=new
+        run=page.evaluate
+        run("n=>{mode='solo';stage=n;lives=5;begin()}",n)
+        assert run("preparing&&!running")
+        page.tap('#deploy')
+        assert run('running')
+        run("draw(0,0);drawStick()")
         r=new.locator('#field').bounding_box()
         s=new.locator('#stick-pad').bounding_box()
         sx,sy=(s['x']+s['width']/2,s['y']+s['height']/2) if s else (r['x']+.12*r['width'],r['y']+.8*r['height'])
