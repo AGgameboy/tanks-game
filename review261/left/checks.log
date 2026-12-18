@@ -1,0 +1,58 @@
+2 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+3 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+6 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+8 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+10 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+28 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLUD']]
+39 [[1, 'RLUD'], [1, 'RLUD'], [1, 'RLU']]
+47 [[1, 'RLUD'], [1, 'RLUD'], [2, 'RLUD']]
+2 manual ready + A/B synchronized
+3 manual ready + A/B synchronized
+6 manual ready + A/B synchronized
+8 manual ready + A/B synchronized
+10 manual ready + A/B synchronized
+28 manual ready + A/B synchronized
+39 manual ready + A/B synchronized
+47 manual ready + A/B synchronized
+12/47 gates, 39 slide, 5 pit, 34 chain, 13/43 optional cork OK
+260-r2 offline boot OK
+261-r2 offline boot OK
+260-r2 offline boot OK
+261-r2 offline boot OK
+Both raw and normalized slots + available PT identical on update, rollback and re-update
+briefing250 0
+coop240 0
+turn250 0
+picker250 0
+touch250 0
+200 https://ag-tanks-250-trial.fragrantheather6.chatgpt.site/261/ TANKS 2.6.1
+missions.js 9094921d9423128181127700fd0bb528727b95117114ca6b66e26a0b60e5c42f
+gem.js 9ab2f0050b4ffc26536f563c8e99253e89aaed7d3f343316d247ab1e21ed3597
+garage.js 5109bef5dc6e16f0f44b196ace76b4cf6d828820fd6dcff524f4b833d26f1512
+art.js 7b4d8b03ca5410664071c187cf22fe8d7aa90d5f3ac4a07b3d3dcdf2e9595d47
+expansion.js 98151bf9a833cf02dbeaf9f8a103ea326d4652987b5a618fe5a988f339d08052
+terrain.js 7029a5896faff12dc29ee5b3ddf40fc44861545281ecd6b17a9f9237e39977c6
+reinforcements.js 930deda866d7101778349f74aaea4bec6da829667ee0f97d38ac433a20d20059
+gem-hit.wav 27589079056a39ca9f11e81c5ed6c2ced9d03e2e46424741d74c1be075fca051
+gem-break.wav 62cc8d33c12b56e90141cfae52f4dbc069d63a18b1bed17a23a97b597edee63d
+75 Topaz manual launch, 7 hits + 1 break, title OK
+Offline shell and isolated progress OK
+External stage / first shot ms
+1 46
+2 80
+3 77
+4 71
+5 106
+6 40
+7 30
+8 27
+9 28
+10 32
+11 30
+12 20
+13 43
+28 32
+34 28
+39 41
+43 34
+47 32

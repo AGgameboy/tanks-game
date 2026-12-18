@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/tank-192.png">
-<title>TANKS 2.6.0</title>
+<title>TANKS 2.6.1</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -376,7 +376,7 @@ dialog[open] {overscroll-behavior:none}
 </head>
 <body>
 <div id="turn-note" role="status" hidden>横向きに戻してください。協力戦は進行中です。</div>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.6.0</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.6.1</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
@@ -464,7 +464,7 @@ dialog[open] {overscroll-behavior:none}
   </dialog>
   <div id="garage-list"></div>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.6.0"></script><script src="missions.js?v=2.6.0"></script><script src="terrain.js?v=2.6.0"></script><script src="gem.js?v=2.6.0"></script><script src="art.js?v=2.6.0"></script><script src="reinforcements.js?v=2.6.0"></script><script src="briefing.js?v=2.6.0"></script><script src="expansion.js?v=2.6.0"></script><script src="garage.js?v=2.6.0"></script><script>
+<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.6.1"></script><script src="missions.js?v=2.6.1"></script><script src="terrain.js?v=2.6.1"></script><script src="gem.js?v=2.6.1"></script><script src="art.js?v=2.6.1"></script><script src="reinforcements.js?v=2.6.1"></script><script src="briefing.js?v=2.6.1"></script><script src="expansion.js?v=2.6.1"></script><script src="garage.js?v=2.6.1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:200};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
