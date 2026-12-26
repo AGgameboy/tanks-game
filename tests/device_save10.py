@@ -60,7 +60,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
       localStorage.setItem('tanks-game.audio','{"music":25,"effects":45}');
     }""")
     original=page.evaluate("[1,2].map(n=>localStorage.getItem(soloKey(n)))")
-    update(page,current,"tanks-game-shell-270-results-review2")
+    update(page,current,"tanks-game-shell-270-results-review3")
     assert page.locator("#save-migration").is_visible()
     page.reload()
     assert page.locator("#save-migration").is_visible()
@@ -105,7 +105,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as directory:
     assert page.evaluate("saveSolo(62,2,61)===1&&saveSolo(62,2,61)===0")
     update(page,base,"tanks-game-shell-261-r3")
     assert page.evaluate("loadSolo().stage===62 && loadSolo().lives===2")
-    update(page,current,"tanks-game-shell-270-results-review2")
+    update(page,current,"tanks-game-shell-270-results-review3")
     assert page.evaluate("loadSolo().stage===62 && loadSolo().lives===2")
     context.set_offline(True)
     page.reload()

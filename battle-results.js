@@ -5,13 +5,15 @@ const battleResults = (() => {
   const number = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
   const map = (source, limit) => Object.fromEntries(
     Array.from({length:limit}, (_,i) => [i+1,number(source?.[i+1])]).filter(([,n]) => n));
-  const empty = () => ({...Object.fromEntries(counters.map(k=>[k,0])), reached:0, enemies:{}, best:{}});
+  const empty = () => ({...Object.fromEntries(counters.map(k=>[k,0])), reached:0, failedStage:0, enemies:{}, best:{}});
   function normalize(source) {
     if (!source || source.version !== 1) return undefined;
     const stats = {...empty(),version:1};
     for (const k of counters) stats[k] = number(source[k]);
     stats.hits = Math.min(stats.hits,stats.shots);
     stats.reached = Math.min(200,number(source.reached));
+    if (source.failedStage) stats.failedStage = Math.min(200,number(source.failedStage));
+    else delete stats.failedStage;
     stats.bosses = Math.min(255,stats.bosses);
     stats.stages = Math.min(200,stats.stages);
     stats.enemies = map(source.enemies,28);
@@ -65,9 +67,14 @@ const battleResults = (() => {
     stats.pt += earned;
     if (completed) {
       stats.clears++;
-      if (attempt.deaths === 0) stats.perfect++;
+      if (attempt.deaths === 0 && stats.failedStage !== completed) stats.perfect++;
+      delete stats.failedStage;
       if (!stats.best[completed]) stats.stages++;
       stats.best[completed] = Math.min(stats.best[completed] ?? Infinity,Math.max(1,attempt.ms));
+    }
+    if (!completed && attempt.deaths) {
+      if (lives) stats.failedStage = attempt.reached;
+      else delete stats.failedStage;
     }
     return stats;
   }
@@ -83,7 +90,8 @@ const battleResults = (() => {
     if (!attempt) return null;
     attempt.clears = Number(won);
     attempt.pt = earned;
-    attempt.perfect = Number(won && !attempt.deaths);
+    attempt.perfect = Number(won && !attempt.deaths && segment.failedStage !== attempt.reached);
+    segment.failedStage = won ? 0 : attempt.reached;
     add(segment,attempt,empty());
     const result = {stage:attempt.reached,kills:attempt.kills,shots:attempt.shots,hits:attempt.hits,
       ms:attempt.ms,earned,lives,best:loadSolo().results?.best[attempt.reached] || 0,
