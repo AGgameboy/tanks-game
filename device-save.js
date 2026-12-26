@@ -153,6 +153,10 @@ function installDeviceSave() {
   const showProfile = () => {
     const p = deviceSave.profile();
     const other = 3-p.slot;
+    const totals = prepareSolo(p.slot).results;
+    $('lifetime-results').textContent = totals ? battleResults.summary(totals) :
+      '戦績は未計測です。更新後のソロのキャンペーンから記録します。';
+    $('lifetime-enemies').textContent = totals ? battleResults.enemies(totals) : '';
     $('device-player-id').textContent = 'プレイヤーID ' + p.players[p.slot].id;
     $('device-name').value = p.players[p.slot].name;
     $('device-export-other').hidden = !p.players[other];

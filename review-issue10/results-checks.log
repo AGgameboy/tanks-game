@@ -1,0 +1,14 @@
+PASS: individual clear, hit counted once, PT, duplicate settlement, defeat, retry, GAME OVER, final stage, reload and JSON restore
+PASS: dual-slot migration, stable IDs, isolated profiles, settings, file export, invalid/cancelled restore, restore/backup, PT, rollback/re-update, service worker offline and browser restart
+2 manual ready + A/B synchronized
+3 manual ready + A/B synchronized
+6 manual ready + A/B synchronized
+8 manual ready + A/B synchronized
+10 manual ready + A/B synchronized
+28 manual ready + A/B synchronized
+39 manual ready + A/B synchronized
+47 manual ready + A/B synchronized
+Host result synchronized; guest and host solo saves unchanged
+32 638 174
+39 374 174
+12/47 gates, 39 slide, 5 pit, 34 chain, 13/23/43 optional cork, 12 turret, 32/39 beam cover OK

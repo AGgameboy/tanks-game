@@ -169,6 +169,7 @@ function leavePreparation(title){
   returnTitle(title);
 }
 function returnTitle(title='TANKS!'){
+  battleResults.reset();
   running=false;
   if(preparing)closePreparation();
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
