@@ -118,6 +118,7 @@ function renderPreparation(){
   $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'BATTLE START':'準備完了';
 }
 function openPreparation(){
+  gameAudio.setTrack('prep');
   gems.reset();
   running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;guestStyle=null;
   resetControls();updatePauseButton();renderPreparation();
@@ -168,6 +169,7 @@ function leavePreparation(title){
   returnTitle(title);
 }
 function returnTitle(title='TANKS!'){
+  battleResults.reset();
   running=false;
   if(preparing)closePreparation();
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
@@ -193,7 +195,7 @@ function returnTitle(title='TANKS!'){
   $('start').onclick=begin;
   $('online').style.display='';
   $('overlay').style.display='grid';
-  for(const id of ['player-picker','extras','title-settings'])$(id).hidden=false;
+  for(const id of ['extras','title-settings'])$(id).hidden=false;
   gameAudio.movement(0);gameAudio.setTrack('home');
   updatePauseButton();renderSoloTitle();
   $('overlay').scrollTop=0;

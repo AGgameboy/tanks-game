@@ -1,0 +1,1 @@
+PASS: dual-slot migration, stable IDs, isolated profiles, settings, file export, invalid/cancelled restore, restore/backup, PT, rollback/re-update, service worker offline and browser restart
