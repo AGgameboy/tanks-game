@@ -193,7 +193,7 @@ function returnTitle(title='TANKS!'){
   $('start').onclick=begin;
   $('online').style.display='';
   $('overlay').style.display='grid';
-  for(const id of ['player-picker','extras','title-settings'])$(id).hidden=false;
+  for(const id of ['extras','title-settings'])$(id).hidden=false;
   gameAudio.movement(0);gameAudio.setTrack('home');
   updatePauseButton();renderSoloTitle();
   $('overlay').scrollTop=0;

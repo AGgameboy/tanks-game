@@ -376,8 +376,9 @@ dialog[open] {overscroll-behavior:none}
 </head>
 <body>
 <div id="turn-note" role="status" hidden>横向きに戻してください。協力戦は進行中です。</div>
-<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><div id="player-picker"><div class="choices" id="player" role="group" aria-label="セーブ枠">セーブ<button value="0">プレイヤー1</button><button value="1">プレイヤー2</button></div></div><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.6.1</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
+<main><header><b id="mission"></b><span id="life"></span><span id="ammo"></span><span hidden id="reward">+1 PT</span><button id="pause-button" hidden>メニュー</button></header><section><canvas id="field" width="852" height="552"></canvas><div id="overlay"><h1 id="heading">TANKS!</h1><p id="subtitle">JavaScript未起動</p><p id="life-recovery" role="status"></p><button id="start">SOLO START</button><div id="online"><button id="extras">モード・外観</button><button id="guide">敵戦車図鑑</button><button id="host">部屋を作る</button> <button id="join">参加する</button></div><button id="garage-open" hidden>自機強化</button><button id="title-settings">設定</button><button id="exit" style="display:none">タイトルへ戻る</button></div></section><canvas id="stick-pad" width="120" height="120" aria-label="移動スティック"></canvas><footer><span>左下スティック：移動 / タップ：射撃 / 長押し：地雷</span><span>v2.6.1</span></footer><p class="orientation-note">端末を横向きにすると、対戦画面が大きくなります。</p></main><dialog id="game-menu" aria-labelledby="game-menu-title">
   <h2 id="game-menu-title">プレイメニュー</h2>
+  <button id="open-device-save" type="button">プレイヤー・セーブ管理</button>
   <p id="pause-status"></p>
   <fieldset class="audio-settings">
   <legend>音量（0で消音）</legend>
@@ -390,6 +391,30 @@ dialog[open] {overscroll-behavior:none}
   </div>
   <button id="resume" autofocus>ゲームに戻る</button>
   <button id="return-to-title" onclick="returnTitle()">タイトルに戻る</button>
+</dialog>
+<dialog id="save-migration" aria-labelledby="save-migration-title">
+  <h2 id="save-migration-title">引き継ぐセーブを選択</h2>
+  <p>初回のみ選択します。もう一方はセーブ管理から書き出せます。</p>
+  <div class="choices" id="save-migration-choices">
+    <button type="button" value="1">プレイヤー1</button>
+    <button type="button" value="2">プレイヤー2</button>
+  </div>
+</dialog>
+<dialog id="device-save" aria-labelledby="device-save-title">
+  <h2 id="device-save-title">プレイヤー・セーブ管理</h2>
+  <p id="device-player-id"></p>
+  <label for="device-name">プレイヤー名</label>
+  <input id="device-name" type="text" maxlength="40" autocomplete="off">
+  <button id="device-rename" type="button">名前を保存</button>
+  <button id="device-export" type="button">書き出し</button>
+  <button id="device-export-other" type="button" hidden>もう一方の旧セーブを書き出し</button>
+  <button id="device-export-recovery" type="button" hidden>復元直前のセーブを書き出し</button>
+  <button id="device-export-target" type="button" hidden>上書き前の移行済みセーブを書き出し</button>
+  <button id="device-import" type="button">ファイルを選んで復元</button>
+  <input id="device-file" type="file" accept=".json,application/json" hidden>
+  <p id="device-status" role="status"></p>
+  <p>セーブはこのブラウザに保存されます。Safariのサイトデータ削除、プライベートブラウズ、自動整理で消えることがあります。</p>
+  <form method="dialog"><button>閉じる</button></form>
 </dialog>
 <dialog id="brief" aria-labelledby="prep-title">
   <div class="prep-top">
@@ -464,7 +489,7 @@ dialog[open] {overscroll-behavior:none}
   </dialog>
   <div id="garage-list"></div>
 </dialog>
-<script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.6.1"></script><script src="missions.js?v=2.6.1"></script><script src="terrain.js?v=2.6.1"></script><script src="gem.js?v=2.6.1"></script><script src="art.js?v=2.6.1"></script><script src="reinforcements.js?v=2.6.1"></script><script src="briefing.js?v=2.6.1"></script><script src="expansion.js?v=2.6.1"></script><script src="garage.js?v=2.6.1"></script><script>
+<script src="device-save.js?v=1"></script><script async src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script src="audio.js?v=2.6.1"></script><script src="missions.js?v=2.6.1"></script><script src="terrain.js?v=2.6.1"></script><script src="gem.js?v=2.6.1"></script><script src="art.js?v=2.6.1"></script><script src="reinforcements.js?v=2.6.1"></script><script src="briefing.js?v=2.6.1"></script><script src="expansion.js?v=2.6.1"></script><script src="garage.js?v=2.6.1"></script><script>
 'use strict';window.addEventListener('error',e=>document.getElementById('subtitle').textContent=e.message);
 const CFG={playerSpeed:125,bulletSpeed:175,rocketSpeed:300,mineHold:.4,mineDelay:3.5,mineRadius:65,initialLives:3,maxLives:5,totalStages:200};
 const $=id=>document.getElementById(id),c=$('field'),g=c.getContext('2d'),W=800,H=500,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);let p,p2=null,mode='solo',peer=null,conn=null,remote={},netTick=0,received=0,holdStart=0,screenState=null,E=[],B=[],M=[],P=[],walls=[],stage=1,lives=CFG.initialLives,running=false,move=null,aim=null,clock=0,last=0,keys={};
@@ -482,7 +507,7 @@ function blocked(x,y,r,shot=false){
   return false;
 }
 let player = 0;
-try { player = localStorage.getItem('tanksPlayer') === '1' ? 1 : 0; } catch {}
+let deviceProfile, deviceSave;
 let playMode='campaign',wave=1,points=0;
 const rewardsEnabled=()=>mode==='solo'&&playMode==='campaign';
 // Keep entitlement and earned currency independent from the compressed stage ID.
@@ -540,13 +565,20 @@ function warnSave() {
   saveWarning = true;
 }
 function loadSolo(slot = player + 1) {
+  if (!deviceProfile) return normalizeSolo(null);
   try { return prepareSolo(slot); }
   catch { warnSave(); return normalizeSolo(null); }
 }
-for (const slot of [1,2]) loadSolo(slot);
+
 function writeSolo(progress) {
   if (saveWarning) return false;
   try {
+    const active = deviceSave.profile();
+    if (!deviceProfile || active?.revision !== deviceProfile.revision ||
+        localStorage.getItem(deviceSave.journalKey) !== null) {
+      warnSave();
+      return false;
+    }
     prepareSolo(player + 1);
     localStorage.setItem(soloKey(player + 1), JSON.stringify(progress));
     return true;
@@ -628,20 +660,12 @@ function renderSoloTitle() {
     Object.assign(p,garage.stats(progress.garage));paint(p,progress.style);hud();
   }
   refreshGarageButton();
-  markChoice($('player'),player);
   $('start').textContent = stage > 1 || lives < CFG.initialLives ? 'ソロを再開' : 'ソロを開始';
   $('subtitle').textContent = 'ミッション ' + stage + ' / 残機 ' + lives +
     ' / '+points+' PT'+(!garage.unlocked(progress)?'（24面クリアで強化）':'')+
     (progress.best ? ' / 最高クリア ' + progress.best : '')+
     (progress.legacy>budgetAt(progress.best)?' / 受取済み先行分 '+(progress.legacy-budgetAt(progress.best))+' PT':'');
 }
-$('player').onclick = event => {
-  const button=event.target.closest('button');
-  if(!button||running||preparing)return;
-  player=Number(button.value);
-  try { localStorage.setItem('tanksPlayer', String(player)); } catch {}
-  renderSoloTitle();
-};
 function init() {
   resetTankMotion();
   const mission = missionMaps[stage - 1];
@@ -717,7 +741,7 @@ function detonateShell(b){
     if(t?.alive && dist(t,b)<45 && clearRoute(b,t,0,true))kill(t,{blast:true,owner:b.owner});
   }
 }
-function show(h,s,b,fn,lifeRestored=false){resetControls();running=false;refreshGarageButton();gameAudio.setTrack('home');updatePauseButton();screenState={h,s,b,lifeRestored};renderLifeRecovery();$('exit').style.display='block';$('heading').textContent=h;$('subtitle').textContent=s;$('start').textContent=b;$('start').onclick=fn;$('overlay').style.display='grid'}function startBattle(){$('extras').hidden=true;gameAudio.setTrack('battle');saveSolo(stage,lives);$('player-picker').hidden=true;init();registerEncounter();screenState=null;renderLifeRecovery();$('online').style.display='none';$('exit').style.display='none';running=true;refreshGarageButton();updatePauseButton();$('overlay').style.display='none'}function kill(t,source=null){
+function show(h,s,b,fn,lifeRestored=false){resetControls();running=false;refreshGarageButton();gameAudio.setTrack('home');updatePauseButton();screenState={h,s,b,lifeRestored};renderLifeRecovery();$('exit').style.display='block';$('heading').textContent=h;$('subtitle').textContent=s;$('start').textContent=b;$('start').onclick=fn;$('overlay').style.display='grid'}function startBattle(){$('extras').hidden=true;gameAudio.setTrack('battle');saveSolo(stage,lives);init();registerEncounter();screenState=null;renderLifeRecovery();$('online').style.display='none';$('exit').style.display='none';running=true;refreshGarageButton();updatePauseButton();$('overlay').style.display='none'}function kill(t,source=null){
 if(!t.alive)return;
 if(t.gem!=null)return gems.damage(t);
 if(t.k>=14 && defend(t,source))return;
@@ -954,8 +978,8 @@ function status(h,msg){$('extras').hidden=true;resetControls();screenState=null;
 function fail(msg){closePreparation();status('通信終了',msg);if(peer)peer.destroy();conn=null;mode='solo'}
 function setup(cn){conn=cn;cn.on('open',()=>{if(conn!==cn)return;if(mode==='host'){$('start').style.display='';stage=1;lives=CFG.initialLives;begin()}else status('CONNECTED','ホストの開始を待っています')});cn.on('data',d=>{if(conn!==cn||!d||typeof d!=='object')return;if(handlePreparation(d))return;if(mode==='guest'){acceptState(d);return}if(!running||!p2||!p2.alive||d.stage!==stage)return;if(d.kind==='input'){remote={dx:clamp(Number(d.dx)||0,-1,1),dy:clamp(Number(d.dy)||0,-1,1),angle:Number.isFinite(d.angle)?d.angle:p2.t};received=Date.now()}else if(d.kind==='fire'||d.kind==='mine'){if(Number.isFinite(d.angle))p2.t=d.angle;if(d.kind==='fire')fire(p2);else plant(p2)}});cn.on('close',()=>conn===cn&&fail('相手との接続が切れました'));cn.on('error',()=>conn===cn&&fail('通信エラー'))}
 function makePeer(id){if(typeof Peer==='undefined'){status('接続不可','通信ライブラリを読み込めません');return null}let x=id?new Peer(id):new Peer();x.on('error',e=>peer===x&&fail('接続エラー: '+e.type));return x}
-function hostRoom(){$('player-picker').hidden=true;mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v260-'+code);if(!peer)return;const session=peer;peer.on('open',()=>peer===session&&status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(peer!==session||conn){cn.on('open',()=>cn.close());return}setup(cn)})}
-function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}$('player-picker').hidden=true;mode='guest';status('JOIN','接続中');peer=makePeer();const session=peer;if(peer)peer.on('open',()=>peer===session&&setup(peer.connect('tanks-v260-'+code,{reliable:true,metadata:{best:accessRank(loadSolo()),style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
+function hostRoom(){mode='host';let code=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');status('ROOM','接続準備中');peer=makePeer('tanks-v260-'+code);if(!peer)return;const session=peer;peer.on('open',()=>peer===session&&status('ROOM CODE',code+' を相手に伝えてください'));peer.on('connection',cn=>{if(peer!==session||conn){cn.on('open',()=>cn.close());return}setup(cn)})}
+function joinRoom(){let code=prompt('ルームコードを入力');if(!code)return;code=code.trim().toLowerCase();if(!/^[0-9a-f]{16}$/.test(code)){alert('16桁のコードを入力してください');return}mode='guest';status('JOIN','接続中');peer=makePeer();const session=peer;if(peer)peer.on('open',()=>peer===session&&setup(peer.connect('tanks-v260-'+code,{reliable:true,metadata:{best:accessRank(loadSolo()),style:loadSolo().style,loadout:garage.loadout(loadSolo())}}))) }
 
 const stick = {x: 85, y: 415, r: 60};
 const stickPad = $('stick-pad');
@@ -1021,6 +1045,7 @@ function openGameMenu() {
   if (gameMenu.open) return;
   resetControls();
   $('pause-status').textContent = !running ? '' : mode === 'solo' ? '一時停止中' : 'オンライン対戦はメニュー表示中も進みます。';
+  $('open-device-save').hidden = running || !!screenState || !deviceProfile;
   $('resume').textContent = running ? 'ゲームに戻る' : '閉じる';
   $('return-to-title').hidden = !running;
   if (running && mode === 'solo') gameAudio.pause(true);
@@ -1216,7 +1241,7 @@ window.addEventListener('resize',()=>{measureView();resetControls()});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) resetControls();
 });
-window.addEventListener('keydown',e=>{if(preparing||$('codex').open||inputBlocked())return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>returnTitle();gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();renderSoloTitle();let lastScene=0;function loop(now) {
+window.addEventListener('keydown',e=>{if(preparing||$('codex').open||inputBlocked())return;if(e.key==='Escape'&&!e.repeat&&!gameMenu.open&&!$('garage-dialog').open&&!$('modes').open){openGameMenu();if(gameMenu.open)e.preventDefault();return}if(gameMenu.open||$('garage-dialog').open||$('modes').open)return;keys[e.key]=true;if(running&&e.code==='Space'&&!e.repeat){e.preventDefault();action("mine")}});window.addEventListener('keyup',e=>keys[e.key]=false);$('start').onclick=begin;$('host').onclick=hostRoom;$('join').onclick=joinRoom;$('exit').onclick=()=>returnTitle();gameAudio.bind($('music-volume'), $('effects-volume'));gameAudio.setTrack('home');installExtras();installBriefing();installDeviceSave();renderSoloTitle();let lastScene=0;function loop(now) {
   const dt = Math.min(.025, (now - last) / 1000 || .016);
   last = now;
   const active = running && (mode !== 'solo' || !inputBlocked());
