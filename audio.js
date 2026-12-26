@@ -2,12 +2,14 @@
 const CONFIG = {
   key: 'tanks-game',
   tracks: {
-    home: { bpm: 98, lead: 'triangle', drums: true, roots: [45, 43, 41, 40],
-      chords: [[0,3,7],[0,4,7],[0,4,7],[0,4,7]],
-      melody: [24,null,19,24,27,null,24,19,24,null,19,24,28,null,24,19,24,19,null,24,28,null,24,19,24,null,28,31,28,24,19,null] },
-    battle: { bpm: 132, lead: 'triangle', drums: true, roots: [45, 45, 48, 43],
-      chords: [[0,3,7],[0,3,7],[0,4,7],[0,4,7]],
-      melody: [12,12,null,19,15,12,19,null,12,12,null,22,19,15,12,null,12,12,16,19,16,12,19,null,12,12,16,19,24,19,16,null] },
+    home: { bpm: 112, roots: [60,65,55,60],
+      melody: [7,null,9,7,12,null,4,null, 4,7,9,null,12,9,7,null,
+        9,null,7,4,2,null,4,7, 9,7,4,null,0,null,null,null] },
+    prep: { bpm: 104, roots: [60,60,65,55], melody: [null] },
+    battle: { bpm: 126, roots: [60,57,65,55],
+      melody: [0,4,7,null,9,7,4,null, 7,4,0,2,3,null,7,null,
+        0,null,4,5,9,null,5,4, 7,9,7,4,2,null,7,null] },
+    clear: { bpm: 120, roots: [60], melody: [4,7,9,null,12,null,16,null], ending:8 },
   },
   effects: {
     fire: [[0,'noise',2200,380,.16,.32],[0,'triangle',113,58,.12,.28]],
@@ -30,6 +32,7 @@ const CONFIG = {
 
   let ctx, music, effects, noise, track, trackBus, nextBeat, step, scheduler;
   let paused = false;
+  let pressure = 0, layers = 0;
   const lastEffect = new Map();
   const frequency = midi => 440 * 2 ** ((midi - 69) / 12);
   const audible = () => ctx && ctx.state === 'running' && !document.hidden;
@@ -118,18 +121,35 @@ const CONFIG = {
     const beat = 60 / theme.bpm;
     if (nextBeat < ctx.currentTime - .12) nextBeat = ctx.currentTime + .025;
     while (nextBeat < ctx.currentTime + .18) {
+      if (theme.ending && step >= theme.ending) {
+        clearInterval(scheduler);
+        return;
+      }
       const position = step % 8;
       const root = theme.roots[Math.floor(step / 8) % theme.roots.length];
-      const chord = theme.chords[Math.floor(step / 8) % theme.chords.length];
       const note = theme.melody[step % theme.melody.length];
-      if (note !== null) voice(trackBus, nextBeat, beat * .57, .095, theme.lead, frequency(root + note));
-      if (position % 2 === 0) voice(trackBus, nextBeat, beat * .88, .08, 'triangle', frequency(root - 12 + (position === 6 ? 7 : 0)));
-      if (position === 0 || position === 4) {
-        for (const interval of chord) voice(trackBus, nextBeat, beat * 1.8, .035, 'sine', frequency(root + interval));
+      layers += (pressure-layers)*.18;
+      if (note !== null) {
+        const pitch = frequency(root+note);
+        voice(trackBus,nextBeat,beat*.53,.068,'triangle',pitch);
+        voice(trackBus,nextBeat,beat*.39,.022,'sine',pitch*2);
+        if (track === 'battle' && layers > .03) {
+          voice(trackBus,nextBeat,beat*.45,.024*layers,'sawtooth',pitch/2);
+        }
       }
-      if (theme.drums && position % 2 === 0) {
-        if (position % 4 === 0) voice(trackBus, nextBeat, .13, .115, 'sine', 92, 41);
-        else voice(trackBus, nextBeat, .07, .06, 'noise', 2500, 850);
+      if (track !== 'clear' && position%2 === 0) {
+        const offbeat = position%4 === 2;
+        if (track !== 'prep') {
+          voice(trackBus,nextBeat,beat*.58,.058,'triangle',frequency(root-(offbeat?5:12)));
+          if (offbeat) for (const tone of [4,7]) {
+            voice(trackBus,nextBeat,beat*.28,.018,'triangle',frequency(root+tone));
+          }
+        }
+        voice(trackBus,nextBeat,offbeat?.085:.11,offbeat?.035:.057,
+          offbeat?'noise':'sine',offbeat?2050:84,offbeat?1350:49);
+        if (track === 'battle' && layers > .03) {
+          voice(trackBus,nextBeat+.09,.055,.035*layers,'noise',2900,1550);
+        }
       }
       step++;
       nextBeat += beat / 2;
@@ -156,6 +176,7 @@ const CONFIG = {
 
   function setTrack(name) {
     if (track === name) return;
+    if (name === 'battle') layers = pressure;
     track = name;
     syncMusic();
   }
@@ -241,6 +262,7 @@ const CONFIG = {
   window.gameAudio = {
     gem,
     setTrack,
+    pressure(value) { pressure = Math.max(0,Math.min(1,value)); },
     effect,
     movement,
     pause(value) {

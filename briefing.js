@@ -118,6 +118,7 @@ function renderPreparation(){
   $('deploy').textContent=lockedIn?'相手の準備を待っています':mode==='solo'?'BATTLE START':'準備完了';
 }
 function openPreparation(){
+  gameAudio.setTrack('prep');
   gems.reset();
   running=false;preparing=true;lockedIn=false;guestReady=false;guestGear=null;guestStyle=null;
   resetControls();updatePauseButton();renderPreparation();
